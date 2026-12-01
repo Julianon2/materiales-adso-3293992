@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sesión 4: Props y Componentes Reutilizables | SENA ADSO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sena-verde: #39a900;
+  --sena-verde-dark: #2d8400;
+  --sena-verde-glow: rgba(57,169,0,0.10);
+  --sena-verde-border: rgba(57,169,0,0.30);
+  --sena-naranja: #ff6b00;
+  --sena-naranja-glow: rgba(255,107,0,0.10);
+  --sena-naranja-border: rgba(255,107,0,0.30);
+  --texto: #1a1a2e;
+  --texto-dim: rgba(26,26,46,0.62);
+  --texto-dimmer: rgba(26,26,46,0.38);
+  --bg: #f8fafc;
+  --bg-alt: #f4f7f2;
+  --borde: #e2e8f0;
+  --acento-azul: #3b82f6;
+  --acento-azul-glow: rgba(59,130,246,0.10);
+  --acento-purpura: #8b5cf6;
+  --acento-purpura-glow: rgba(139,92,246,0.10);
+  --alerta-amarillo: #f59e0b;
+  --alerta-amarillo-glow: rgba(245,158,11,0.10);
+  --alerta-rojo: #ef4444;
+  --alerta-rojo-glow: rgba(239,68,68,0.10);
+  --acento-teal: #0ea5e9;
+  --acento-teal-glow: rgba(14,165,233,0.10);
+  --acento-teal-border: rgba(14,165,233,0.30);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'Inter',sans-serif; color:var(--texto); background:var(--bg); line-height:1.6; overflow-x:hidden; }
+
+.slide.bg-alt, .slide.bg-verde, .slide.bg-azul, .slide.bg-teal { background:var(--bg); }
+.slide-inner { max-width:1200px; margin:0 auto; }
+
+.bg-dots { position:absolute; inset:0; background-image:radial-gradient(var(--sena-verde-border) 1px, transparent 1px); background-size:28px 28px; pointer-events:none; opacity:0.35; }
+.bg-glow { position:absolute; width:600px; height:600px; border-radius:50%; filter:blur(120px); opacity:0.22; pointer-events:none; z-index:0; }
+.bg-glow.g1 { background:radial-gradient(circle, var(--sena-verde-glow), transparent 70%); top:-200px; left:-200px; }
+.bg-glow.g2 { background:radial-gradient(circle, var(--sena-naranja-glow), transparent 70%); bottom:-200px; right:-200px; }
+
+.portada-tag { display:inline-flex; align-items:center; gap:8px; background:var(--sena-verde-glow); border:1px solid var(--sena-verde-border); padding:10px 20px; border-radius:30px; font-size:12px; font-weight:700; color:var(--sena-verde-dark); letter-spacing:1.5px; margin-bottom:32px; position:relative; z-index:1; }
+.portada-tag .dot { width:6px; height:6px; background:var(--sena-verde); border-radius:50%; animation:blink 1.5s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+.portada-titulo { font-family:'Syne',sans-serif; font-size:clamp(40px,7vw,68px); font-weight:800; line-height:1.1; margin-bottom:20px; color:var(--texto); position:relative; z-index:1; }
+.portada-titulo .linea2 { display:block; background:linear-gradient(135deg, var(--acento-teal), var(--acento-azul)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.portada-titulo .linea3 { display:block; background:linear-gradient(135deg, var(--sena-naranja), var(--acento-purpura)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.portada-desc { font-size:clamp(15px,2vw,18px); color:var(--texto-dim); max-width:680px; margin-bottom:40px; position:relative; z-index:1; line-height:1.7; }
+.portada-meta { display:flex; gap:16px; flex-wrap:wrap; position:relative; z-index:1; }
+.portada-meta-item { background:rgba(255,255,255,0.9); border:1px solid var(--borde); padding:10px 20px; border-radius:12px; font-size:14px; font-weight:600; color:var(--texto-dim); }
+
+.sec-header { margin-bottom:40px; position:relative; z-index:1; }
+.sec-tag { display:inline-block; font-size:11px; font-weight:700; padding:6px 14px; border-radius:20px; letter-spacing:1.2px; margin-bottom:14px; text-transform:uppercase; border:1px solid transparent; }
+.sec-tag.verde   { background:var(--sena-verde-glow); color:var(--sena-verde); border-color:var(--sena-verde-border); }
+.sec-tag.naranja { background:var(--sena-naranja-glow); color:var(--sena-naranja); border-color:var(--sena-naranja-border); }
+.sec-tag.azul    { background:var(--acento-azul-glow); color:var(--acento-azul); border-color:rgba(59,130,246,0.30); }
+.sec-tag.purpura { background:var(--acento-purpura-glow); color:var(--acento-purpura); border-color:rgba(139,92,246,0.30); }
+.sec-tag.amarillo{ background:var(--alerta-amarillo-glow); color:var(--alerta-amarillo); border-color:rgba(245,158,11,0.30); }
+.sec-tag.teal    { background:var(--acento-teal-glow); color:var(--acento-teal); border-color:var(--acento-teal-border); }
+.sec-titulo { font-family:'Syne',sans-serif; font-size:clamp(28px,4vw,42px); font-weight:800; color:var(--texto); margin-bottom:12px; line-height:1.2; }
+.sec-desc { font-size:clamp(15px,1.8vw,17px); color:var(--texto-dim); max-width:800px; line-height:1.7; }
+
+.info-box {
+  background:#fff;
+  border:1px solid var(--borde);
+  border-top:3px solid transparent;
+  border-radius:16px;
+  padding:22px 26px;
+  margin:20px 0;
+  position:relative;
+  z-index:1;
+  box-shadow:0 1px 2px rgba(15,23,42,.04), 0 16px 32px -20px rgba(15,23,42,.14);
+}
+.info-box.tip     { border-top-color:var(--sena-verde); }
+.info-box.warning { border-top-color:var(--alerta-amarillo); }
+.info-box.danger  { border-top-color:var(--alerta-rojo); }
+.info-box.info    { border-top-color:var(--acento-azul); }
+.info-box.teal    { border-top-color:var(--acento-teal); }
+.info-box.purpura { border-top-color:var(--acento-purpura); }
+
+.info-box-title { display:flex; align-items:center; gap:12px; font-family:'Syne',sans-serif; font-weight:800; font-size:15px; margin-bottom:12px; color:var(--texto); }
+.info-box-title svg.ic { width:34px; height:34px; min-width:34px; padding:8px; border-radius:10px; box-sizing:border-box; stroke-width:2; vertical-align:middle; }
+.info-box.tip     .info-box-title svg.ic { background:var(--sena-verde-glow); color:var(--sena-verde-dark); }
+.info-box.warning .info-box-title svg.ic { background:var(--alerta-amarillo-glow); color:#92400e; }
+.info-box.danger  .info-box-title svg.ic { background:var(--alerta-rojo-glow); color:#991b1b; }
+.info-box.info    .info-box-title svg.ic { background:var(--acento-azul-glow); color:#1e40af; }
+.info-box.teal    .info-box-title svg.ic { background:var(--acento-teal-glow); color:#0369a1; }
+.info-box.purpura .info-box-title svg.ic { background:var(--acento-purpura-glow); color:#5b21b6; }
+.info-box-content { font-size:14px; color:var(--texto-dim); line-height:1.75; }
+.info-box-content p { margin:0 0 10px; }
+.info-box-content p:last-child { margin-bottom:0; }
+
+.ejemplo-chips { display:flex; gap:10px; flex-wrap:wrap; margin:14px 0; }
+.ejemplo-chip { display:flex; align-items:center; gap:8px; background:var(--bg-alt); border:1px solid var(--borde); border-radius:10px; padding:8px 14px; font-size:12.5px; }
+.ejemplo-chip .flecha { color:var(--texto-dimmer); font-weight:700; }
+
+.info-box-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:20px 0; align-items:start; }
+.info-box-grid .info-box { margin:0; }
+@media(max-width:900px){ .info-box-grid { grid-template-columns:1fr; } }
+
+.concepto-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:20px; position:relative; z-index:1; margin-bottom:28px; }
+.concepto-card { background:#fff; border:2px solid var(--borde); border-radius:16px; padding:24px; }
+.concepto-icon.ic  { width:36px; height:36px; margin-bottom:12px; color:var(--sena-verde-dark); }
+.concepto-titulo{ font-family:'Syne',sans-serif; font-size:16px; font-weight:800; color:var(--texto); margin-bottom:6px; }
+.concepto-desc  { font-size:13px; color:var(--texto-dim); line-height:1.6; }
+.concepto-card.verde   { border-color:var(--sena-verde-border); background:var(--sena-verde-glow); }
+.concepto-card.azul    { border-color:rgba(59,130,246,0.25); background:var(--acento-azul-glow); }
+.concepto-card.teal    { border-color:var(--acento-teal-border); background:var(--acento-teal-glow); }
+.concepto-card.purpura { border-color:rgba(139,92,246,0.25); background:var(--acento-purpura-glow); }
+.concepto-card.naranja { border-color:var(--sena-naranja-border); background:var(--sena-naranja-glow); }
+.concepto-card.amarillo{ border-color:rgba(245,158,11,0.30); background:var(--alerta-amarillo-glow); }
+.concepto-card.rojo    { border-color:rgba(239,68,68,0.25); background:var(--alerta-rojo-glow); }
+
+.tabla-wrap { overflow-x:auto; position:relative; z-index:1; margin:20px 0; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th { background:var(--sena-verde); color:#fff; padding:12px 16px; text-align:left; font-weight:700; }
+th:first-child { border-radius:8px 0 0 0; } th:last-child { border-radius:0 8px 0 0; }
+td { padding:12px 16px; border-bottom:1px solid var(--borde); vertical-align:top; }
+tr:nth-child(even) td { background:var(--bg-alt); }
+tr:hover td { background:var(--sena-verde-glow); }
+td code, th code { font-family:'JetBrains Mono',monospace; font-size:12.5px; }
+
+.paso-lista { display:flex; flex-direction:column; gap:0; position:relative; z-index:1; }
+.paso-item { display:flex; gap:24px; padding:28px 0; border-bottom:1px solid var(--borde); }
+.paso-item:last-child { border-bottom:none; }
+.paso-num { flex-shrink:0; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-size:18px; font-weight:800; color:#fff; }
+.paso-num.verde   { background:var(--sena-verde); }
+.paso-num.azul    { background:var(--acento-azul); }
+.paso-num.teal    { background:var(--acento-teal); }
+.paso-num.purpura { background:var(--acento-purpura); }
+.paso-num.naranja { background:var(--sena-naranja); }
+.paso-body { flex:1; }
+.paso-titulo { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; color:var(--texto); margin-bottom:6px; }
+.paso-desc { font-size:14px; color:var(--texto-dim); line-height:1.7; margin-bottom:12px; }
+
+.flujo-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; margin:32px 0; position:relative; z-index:1; }
+.flujo-nodo { border-radius:12px; padding:16px 22px; text-align:center; border:2px solid; min-width:130px; }
+.flujo-nodo.verde   { background:var(--sena-verde-glow); border-color:var(--sena-verde-border); }
+.flujo-nodo.azul    { background:var(--acento-azul-glow); border-color:rgba(59,130,246,0.30); }
+.flujo-nodo.purpura { background:var(--acento-purpura-glow); border-color:rgba(139,92,246,0.30); }
+.flujo-nodo.naranja { background:var(--sena-naranja-glow); border-color:var(--sena-naranja-border); }
+.flujo-nodo.teal    { background:var(--acento-teal-glow); border-color:var(--acento-teal-border); }
+.flujo-ico { font-size:26px; margin-bottom:6px; }
+.flujo-lbl { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--texto-dimmer); margin-bottom:4px; }
+.flujo-nom { font-size:13px; font-weight:700; color:var(--texto); }
+.flujo-sub { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--texto-dimmer); margin-top:3px; }
+.flujo-arrow { font-size:22px; color:var(--sena-verde); font-weight:700; padding:0 4px; }
+@media(max-width:900px){ .flujo-row{flex-direction:column;} }
+
+.entregable-box { background:linear-gradient(135deg, var(--sena-verde-glow), var(--acento-teal-glow)); border:2px solid var(--sena-verde-border); border-radius:16px; padding:28px 32px; position:relative; z-index:1; margin-top:32px; }
+.entregable-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:var(--sena-verde-dark); margin-bottom:16px; }
+.entregable-list { list-style:none; display:flex; flex-direction:column; gap:10px; }
+.entregable-list li { display:flex; align-items:flex-start; gap:10px; font-size:14px; color:var(--texto); }
+.entregable-list li svg { flex-shrink:0; color:var(--sena-verde-dark); margin-top:2px; width:18px; height:18px; }
+
+/* Mockup de terminal para mostrar instalación */
+.term-mock { background:#1a1a2e; border-radius:14px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.25); margin:20px 0; position:relative; z-index:1; }
+.term-header { background:#12121f; padding:10px 16px; display:flex; align-items:center; gap:8px; }
+.term-title { margin-left:8px; font-family:'JetBrains Mono',monospace; font-size:11px; color:#8892a4; }
+.term-body { padding:20px 22px; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.9; }
+.term-body .prompt { color:#4ade80; }
+.term-body .cmd { color:#e2e8f0; }
+.term-body .out { color:#8892a4; display:block; margin:2px 0 10px 0; }
+.term-body .ok { color:#4ade80; }
+
+/* Comparador de código lado a lado, con resaltado de sintaxis real */
+.code-compare { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:18px 0; position:relative; z-index:1; }
+@media(max-width:900px){ .code-compare{ grid-template-columns:1fr; } }
+
+.slide-2col { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; position:relative; z-index:1; }
+@media(max-width:900px){ .slide-2col{ grid-template-columns:1fr; } }
+.slide-2col-code { display:flex; flex-direction:column; gap:18px; }
+.slide-2col-code .code-editor { width:100%; }
+.code-editor-badge { font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:5px; }
+.code-editor-badge.antes { background:rgba(248,113,113,.15); color:#f87171; }
+.code-editor-badge.despues { background:rgba(74,222,128,.15); color:#4ade80; }
+.indent-2 .code { padding-left:36px; }
+.var { color:#e0af68; }
+
+.code-editor { background:#1a1a2e; border-radius:14px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.25); display:flex; flex-direction:column; }
+.code-editor-header { background:#12121f; padding:10px 16px; display:flex; align-items:center; gap:8px; }
+.term-dot { width:11px; height:11px; border-radius:50%; }
+.term-dot.r { background:#ff5f57; } .term-dot.y { background:#febc2e; } .term-dot.g { background:#28c840; }
+.code-editor-title { margin-left:8px; font-family:'JetBrains Mono',monospace; font-size:11px; color:#8892a4; flex:1; }
+.code-editor-body { padding:14px 0; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.85; flex:1; overflow-x:auto; }
+.cl { display:grid; grid-template-columns:24px 1fr; column-gap:10px; padding:0 18px; white-space:pre; }
+.cl .ln { color:#4a5178; user-select:none; text-align:right; }
+.cl .code { color:#e2e8f0; }
+.indent-1 .code { padding-left:18px; }
+.cm { color:#565f89; font-style:italic; }
+.sel { color:#7dcfff; }
+.prop { color:#9ece6a; }
+.val { color:#e2e8f0; }
+.tag { color:#f7768e; }
+.attr { color:#e0af68; }
+.str { color:#9ece6a; }
+.punc { color:#8892a4; }
+.edit { color:#fbbf24; background:rgba(245,158,11,.14); border-radius:3px; }
+
+.roadmap-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:22px; position:relative; z-index:1; margin-bottom:8px; }
+@media(max-width:900px){ .roadmap-grid{ grid-template-columns:1fr; } }
+.roadmap-card { background:#fff; border:2px solid var(--borde); border-radius:18px; padding:28px 24px 24px; position:relative; overflow:hidden; transition:transform .2s, box-shadow .2s; }
+.roadmap-card:hover { transform:translateY(-4px); box-shadow:0 16px 32px rgba(14,165,233,.14); border-color:var(--acento-teal-border); }
+.roadmap-num { position:absolute; top:-6px; right:4px; font-family:'Syne',sans-serif; font-size:72px; font-weight:800; color:var(--acento-teal); opacity:.10; line-height:1; pointer-events:none; }
+.roadmap-icon { margin-bottom:14px; display:flex; color:var(--acento-teal); }
+.roadmap-icon svg { width:30px; height:30px; }
+.roadmap-tag { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--acento-teal); background:var(--acento-teal-glow); border:1px solid var(--acento-teal-border); padding:4px 10px; border-radius:20px; margin-bottom:12px; }
+.roadmap-titulo { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; color:var(--texto); margin-bottom:10px; line-height:1.25; }
+.roadmap-desc { font-size:13px; color:var(--texto-dim); line-height:1.65; }
+
+/* RAP cards — competencia y resultados de aprendizaje */
+.rap-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; position:relative; z-index:1; margin-bottom:8px; }
+@media(max-width:900px){ .rap-grid{ grid-template-columns:1fr; } }
+.rap-card { background:#fff; border-radius:18px; padding:0; overflow:hidden; border:2px solid var(--borde); position:relative; transition:transform .2s, box-shadow .2s; }
+.rap-card:hover { transform:translateY(-4px); box-shadow:0 18px 36px rgba(0,0,0,.09); }
+.rap-card-bar { height:6px; width:100%; }
+.rap-card.done .rap-card-bar { background:linear-gradient(90deg, var(--sena-verde), #6bd44e); }
+.rap-card.active .rap-card-bar { background:linear-gradient(90deg, var(--acento-teal), var(--acento-azul)); }
+.rap-card.pending .rap-card-bar { background:linear-gradient(90deg, var(--acento-teal), #7dd3fc); opacity:.6; }
+.rap-card.active { border-color:var(--acento-teal); box-shadow:0 0 0 4px var(--acento-teal-glow), 0 18px 36px rgba(14,165,233,.14); }
+.rap-card-body { padding:28px 26px 26px; }
+.rap-card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:18px; }
+.rap-card-icon { color:var(--texto-dim); }
+.rap-card-icon svg { width:28px; height:28px; }
+.rap-card-status { font-size:11px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; padding:5px 12px; border-radius:20px; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; }
+.rap-card-status svg { width:12px; height:12px; }
+.rap-card.done .rap-card-status { background:var(--sena-verde-glow); color:var(--sena-verde-dark); }
+.rap-card.active .rap-card-status { background:var(--acento-teal-glow); color:#0369a1; }
+.rap-card.pending .rap-card-status { background:var(--acento-teal-glow); color:#0369a1; opacity:.8; }
+.rap-card-id { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; letter-spacing:.08em; color:var(--texto-dimmer); margin-bottom:6px; text-transform:uppercase; }
+.rap-card-titulo { font-family:'Syne',sans-serif; font-size:19px; font-weight:800; color:var(--texto); margin-bottom:12px; line-height:1.2; }
+.rap-card-desc { font-size:13px; color:var(--texto-dim); line-height:1.6; }
+.rap-card.active .rap-card-icon { animation: rapPulse 1.8s ease-in-out infinite; }
+@keyframes rapPulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.12); } }
+
+.browser-mock { border-radius:14px; overflow:hidden; border:1.5px solid var(--borde); box-shadow:0 20px 50px rgba(0,0,0,.08); background:#fff; }
+.browser-bar { background:#f1f5f9; padding:9px 14px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--borde); }
+.browser-dot { width:10px; height:10px; border-radius:50%; }
+.browser-dot.r{background:#ff5f57;} .browser-dot.y{background:#febc2e;} .browser-dot.g{background:#28c840;}
+.demo-grid { display:grid; gap:10px; padding:14px; }
+.demo-grid.cols-1 { grid-template-columns:1fr; }
+.demo-grid.cols-2 { grid-template-columns:1fr 1fr; }
+.demo-grid.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+.demo-card { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:8px; box-shadow:0 4px 10px rgba(0,0,0,.05); }
+.demo-card .img { width:100%; height:42px; background:var(--sena-verde-glow); border-radius:6px; display:block; margin-bottom:5px; }
+.demo-card .t { font-size:9.5px; font-weight:700; }
+.demo-card .p { font-size:9.5px; color:var(--sena-verde-dark); font-weight:800; }
+.device-label { display:flex; align-items:center; justify-content:center; gap:6px; text-align:center; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; color:var(--texto-dim); margin-top:10px; letter-spacing:.04em; }
+.device-label svg { width:14px; height:14px; }
+
+@media(max-width:768px){ .slide{padding:60px 24px;} }
+
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:inline-block;}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 2px 0 20px rgba(15, 23, 42, 0.04);
+}
+.sidebar.collapsed { transform: translateX(-100%); }
+
+.sidebar-header {
+  padding: 16px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+}
+.sidebar-brand { display: flex; align-items: center; gap: 10px; }
+.sidebar-logo {
+  background: var(--sena-verde);
+  color: #fff;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px -2px rgba(57, 169, 0, 0.4);
+}
+.sidebar-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 800; color: #0f172a; line-height: 1.2; white-space: nowrap; }
+.sidebar-sub { font-size: 10px; color: #64748b; font-weight: 600; }
+.sidebar-toggle-btn {
+  background: transparent; border: 1px solid transparent; color: #64748b;
+  width: 32px; height: 32px; border-radius: 8px; display: flex;
+  align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease;
+}
+.sidebar-toggle-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #e2e8f0; }
+
+.floating-sidebar-toggle {
+  position: fixed; top: 18px; left: 20px; z-index: 999;
+  background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b;
+  height: 38px; padding: 0 14px 0 10px; border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  display: none; align-items: center; gap: 8px; cursor: pointer;
+  font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.floating-sidebar-toggle:hover {
+  background: #ffffff; color: var(--sena-verde-dark); border-color: var(--sena-verde);
+  box-shadow: 0 8px 22px rgba(57, 169, 0, 0.2); transform: translateY(-1px);
+}
+.sidebar.collapsed ~ .floating-sidebar-toggle,
+.floating-sidebar-toggle.visible { display: inline-flex !important; animation: fadeInToggle 0.25s ease-out forwards; }
+@keyframes fadeInToggle { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+
+.sidebar-scroll { flex: 1; overflow-y: auto; padding: 14px 10px; }
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+.nav-group { margin-bottom: 18px; }
+.nav-group-title {
+  font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
+  color: #94a3b8; padding: 0 10px 6px 10px; display: flex; align-items: center; gap: 6px;
+}
+.nav-link {
+  display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 8px;
+  color: #475569; text-decoration: none; font-size: 11.8px; font-weight: 600;
+  transition: all 0.2s ease; margin-bottom: 2px; position: relative;
+}
+.nav-link:hover { background: #f1f5f9; color: #0f172a; }
+.nav-link.active { background: rgba(57, 169, 0, 0.1); color: var(--sena-verde-dark); font-weight: 700; }
+.nav-link.active::before {
+  content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3.5px;
+  background: var(--sena-verde); border-radius: 0 4px 4px 0;
+}
+.nav-link-num { font-size: 10px; font-weight: 700; color: #94a3b8; min-width: 15px; }
+.nav-link.active .nav-link-num { color: var(--sena-verde); }
+.nav-link-icon { display: flex; align-items: center; justify-content: center; color: #64748b; flex-shrink: 0; }
+.nav-link:hover .nav-link-icon { color: #0f172a; }
+.nav-link.active .nav-link-icon { color: var(--sena-verde-dark); }
+.nav-link-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sidebar-footer {
+  padding: 12px 14px; border-top: 1px solid #e2e8f0; background: #f8fafc;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.sidebar-corte-badge {
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,107,0,0.08); border: 1px solid rgba(255,107,0,0.22);
+  border-radius: 6px; padding: 5px 8px; font-size: 10.5px; font-weight: 700; color: #c2410c;
+}
+.sidebar-dashboard-link {
+  display: flex; align-items: center; gap: 6px; color: #0284c7; text-decoration: none;
+  font-size: 10.5px; font-weight: 700; padding: 4px 6px; border-radius: 6px; transition: all 0.2s ease;
+}
+.sidebar-dashboard-link:hover { background: rgba(2,132,199,0.08); }
+
+.main-content { margin-left: 280px; min-height: 100vh; transition: margin-left 0.3s cubic-bezier(0.16, 1, 0.3, 1); background: var(--bg); min-width:0; }
+.main-content.expanded { margin-left: 0; }
+
+.slide { min-height: 100vh; padding: 60px 48px; position: relative; scroll-margin-top: 20px; overflow-x:clip; }
+.sidebar-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 1099;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+}
+.sidebar-backdrop.active { opacity: 1; pointer-events: auto; }
+
+@media (max-width: 1024px) {
+  .sidebar { transform: translateX(-100%); z-index: 1200; }
+  .sidebar.open { transform: translateX(0); box-shadow: 10px 0 35px rgba(0, 0, 0, 0.25); }
+  .main-content { margin-left: 0 !important; }
+  .floating-sidebar-toggle { display: flex !important; z-index: 1050; }
+  .slide-block-badge { left: 80px; }
+  .main-content.expanded .slide-block-badge{left:80px;}
+}
+@media (max-width: 768px) {
+  .slide { padding: 68px 18px 40px; }
+  .slide-block-badge { left: 70px; top: 16px; font-size: 9.5px; padding: 4px 10px; }
+  .slide-num-badge { right: 14px; top: 16px; font-size: 10px; padding: 4px 8px; }
+  .floating-sidebar-toggle { top: 12px; left: 14px; height: 34px; padding: 0 10px; font-size: 11px; }
+  .floating-sidebar-toggle span { display: none; }
+  .portada-meta-item { min-width: 100%; }
+}
+.slide-num-badge{position:absolute;top:20px;right:24px;background:var(--sena-verde-glow);color:var(--sena-verde);font-size:11px;font-weight:700;padding:5px 12px;border-radius:18px;letter-spacing:1px;border:1px solid var(--sena-verde-border);z-index:2;}
+.slide-block-badge{position:absolute;top:20px;left:40px;font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:5px 14px;border-radius:18px;z-index:2;}
+.slide-block-badge.contexto{background:var(--acento-azul-glow);color:var(--acento-azul)}
+.slide-block-badge.teoria{background:var(--sena-verde-glow);color:var(--sena-verde)}
+.slide-block-badge.practica{background:var(--sena-naranja-glow);color:var(--sena-naranja)}
+.slide-block-badge.taller{background:var(--acento-purpura-glow);color:var(--acento-purpura)}
+.main-content.expanded .slide-block-badge{left:200px;}
+.tabla-wrap{overflow-x:auto;}
+
+/* ── Agregados Sesión 3 (React / JSX) ── */
+.slide code { font-family:'JetBrains Mono',monospace; font-size:.88em; }
+.sec-tag.rojo { background:var(--alerta-rojo-glow); color:var(--alerta-rojo); border-color:rgba(239,68,68,0.30); }
+
+.dom-compare { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:20px; align-items:center; margin:24px 0; position:relative; z-index:1; }
+.dom-compare.dos { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:900px){ .dom-compare, .dom-compare.dos { grid-template-columns:1fr; } }
+.dom-box { background:#fff; border:2px solid var(--borde); border-radius:16px; padding:22px; min-width:0; }
+.dom-box.mal { border-color:rgba(239,68,68,.3); background:var(--alerta-rojo-glow); }
+.dom-box.bien { border-color:var(--sena-verde-border); background:var(--sena-verde-glow); }
+.dom-box-title { display:flex; align-items:center; gap:8px; font-family:'Syne',sans-serif; font-weight:800; font-size:15px; margin-bottom:10px; }
+.dom-box.mal .dom-box-title svg { color:#991b1b; }
+.dom-box.bien .dom-box-title svg { color:var(--sena-verde-dark); }
+.dom-box-desc { font-size:13px; color:var(--texto-dim); line-height:1.6; }
+.dom-vs { display:flex; align-items:center; justify-content:center; font-family:'Syne',sans-serif; font-weight:800; font-size:16px; color:var(--texto-dimmer); }
+.dom-vs svg { width:28px; height:28px; }
+
+/* Demo animada — Virtual DOM */
+.dom-demo-wrap { max-width:640px; margin:0 auto 24px; position:relative; z-index:1; }
+.dom-demo-label { display:flex; align-items:center; justify-content:center; gap:8px; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:var(--texto-dim); margin-bottom:12px; text-align:center; }
+.dom-demo-label .punto { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.dom-demo-label .punto.rojo { background:var(--alerta-rojo); }
+.dom-demo-label .punto.verde { background:var(--sena-verde); }
+.dom-demo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; background:#fff; border:2px solid var(--borde); border-radius:16px; padding:20px; }
+.dom-demo-card { height:70px; border-radius:10px; background:var(--borde); }
+.dom-demo-caption { text-align:center; font-size:12.5px; color:var(--texto-dim); margin-top:10px; }
+#demo-dom-viejo .dom-demo-card { animation: domParpadeo 1.6s ease-in-out infinite; }
+#demo-dom-viejo .dom-demo-card:nth-child(2){ animation-delay:.05s; }
+#demo-dom-viejo .dom-demo-card:nth-child(3){ animation-delay:.1s; }
+#demo-dom-viejo .dom-demo-card:nth-child(4){ animation-delay:.15s; }
+#demo-dom-viejo .dom-demo-card:nth-child(5){ animation-delay:.2s; }
+#demo-dom-viejo .dom-demo-card:nth-child(6){ animation-delay:.25s; }
+@keyframes domParpadeo {
+  0%, 100% { background:var(--borde); opacity:1; transform:scale(1); }
+  40%, 60% { background:var(--alerta-rojo); opacity:.25; transform:scale(.93); }
+}
+#demo-dom-react .dom-demo-card.highlight { animation: domHighlight 1.6s ease-in-out infinite; }
+@keyframes domHighlight {
+  0%, 100% { background:var(--borde); box-shadow:none; }
+  50% { background:var(--sena-verde); box-shadow:0 0 0 4px var(--sena-verde-glow); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #demo-dom-viejo .dom-demo-card { animation:none; background:rgba(239,68,68,.35); }
+  #demo-dom-react .dom-demo-card.highlight { animation:none; background:var(--sena-verde); }
+  .rap-card.active .rap-card-icon { animation:none; }
+}
+
+/* Árbol de componentes (dibujo) */
+.arbol { display:flex; flex-direction:column; align-items:center; gap:0; margin:8px 0 24px; position:relative; z-index:1; }
+.arbol-raiz, .arbol-hoja { display:inline-flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; padding:10px 16px; border-radius:12px; border:2px solid; background:#fff; }
+.arbol-raiz { border-color:var(--acento-azul); color:#1e40af; background:var(--acento-azul-glow); }
+.arbol-hoja.nuevo { border-color:var(--sena-verde); color:var(--sena-verde-dark); background:var(--sena-verde-glow); }
+.arbol-hoja.igual { border-color:var(--borde); color:var(--texto-dim); }
+.arbol-hoja.practica { border-color:var(--acento-teal-border); color:#0369a1; background:var(--acento-teal-glow); border-style:dashed; }
+.arbol-tronco { width:2px; height:22px; background:var(--borde); }
+.arbol-ramas { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; padding-top:22px; border-top:2px solid var(--borde); }
+.arbol-leyenda { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-top:14px; font-size:12px; color:var(--texto-dim); }
+.arbol-leyenda span { display:inline-flex; align-items:center; gap:6px; }
+.arbol-leyenda i { width:12px; height:12px; border-radius:3px; border:2px solid; display:inline-block; }
+
+/* ── Agregados Sesión 4 (Props / .map() / key) ── */
+.props-demo-wrap { max-width:920px; margin:0 auto 28px; position:relative; z-index:1; }
+.props-flow { display:grid; grid-template-columns:minmax(0,1.15fr) auto minmax(0,.8fr) auto minmax(0,1.1fr); gap:14px; align-items:center; background:#fff; border:2px solid var(--borde); border-radius:16px; padding:24px 20px; }
+.props-col { min-width:0; }
+.props-col-title { font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--texto-dimmer); margin-bottom:8px; text-align:center; }
+.props-source { display:flex; flex-direction:column; gap:6px; }
+.props-dato { font-family:'JetBrains Mono',monospace; font-size:11px; padding:7px 10px; border-radius:8px; background:var(--acento-azul-glow); border:1.5px solid rgba(59,130,246,.25); color:#1e40af; line-height:1.45; overflow-wrap:anywhere; }
+.props-molde { background:var(--acento-purpura-glow); border:2px dashed rgba(139,92,246,.45); border-radius:12px; padding:16px 12px; text-align:center; font-family:'JetBrains Mono',monospace; font-size:12px; color:#5b21b6; font-weight:700; }
+.props-molde svg { width:28px; height:28px; display:block; margin:0 auto 6px; }
+.props-molde small { display:block; font-family:'Inter',sans-serif; font-weight:500; color:var(--texto-dim); font-size:11px; margin-top:6px; line-height:1.4; }
+.props-arrow { display:flex; justify-content:center; color:var(--acento-teal); }
+.props-arrow svg { width:26px; height:26px; animation:propsArrow 1.6s ease-in-out infinite; }
+@keyframes propsArrow { 0%,100%{ translate:0 0; opacity:.5; } 50%{ translate:6px 0; opacity:1; } }
+@keyframes propsArrowY { 0%,100%{ translate:0 0; opacity:.5; } 50%{ translate:0 6px; opacity:1; } }
+.props-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.props-card-mini { display:flex; align-items:center; gap:8px; background:#fff; border:2px solid var(--borde); border-radius:10px; padding:8px 10px; font-size:11.5px; font-weight:700; color:var(--texto); min-width:0; line-height:1.3; }
+.props-card-mini svg { width:18px; height:18px; color:var(--sena-verde-dark); flex-shrink:0; }
+.props-card-mini .pr { display:block; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--sena-verde-dark); font-weight:800; }
+.props-dato { animation:propsDatoTurno 6.4s ease-in-out infinite; }
+.props-card-mini { animation:propsCardTurno 6.4s ease-in-out infinite; }
+.props-dato:nth-child(2), .props-card-mini:nth-child(2) { animation-delay:1.6s; }
+.props-dato:nth-child(3), .props-card-mini:nth-child(3) { animation-delay:3.2s; }
+.props-dato:nth-child(4), .props-card-mini:nth-child(4) { animation-delay:4.8s; }
+.props-molde { animation:propsMolde 1.6s ease-in-out infinite; }
+@keyframes propsDatoTurno {
+  0%, 22% { background:var(--acento-azul); color:#fff; border-color:var(--acento-azul); }
+  28%, 100% { background:var(--acento-azul-glow); color:#1e40af; border-color:rgba(59,130,246,.25); }
+}
+@keyframes propsCardTurno {
+  0%, 22% { border-color:var(--sena-verde); box-shadow:0 0 0 4px var(--sena-verde-glow); transform:scale(1.04); }
+  28%, 100% { border-color:var(--borde); box-shadow:none; transform:scale(1); }
+}
+@keyframes propsMolde {
+  0%, 100% { box-shadow:none; }
+  45%, 55% { box-shadow:0 0 0 5px var(--acento-purpura-glow); }
+}
+@media(max-width:900px){
+  .props-flow { grid-template-columns:1fr; }
+  .props-arrow svg { transform:rotate(90deg); animation-name:propsArrowY; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .props-dato, .props-card-mini, .props-molde, .props-arrow svg { animation:none; }
+  .props-card-mini { border-color:var(--sena-verde-border); }
+}
+
+/* Demo animada — .map() fabricando tarjetas en secuencia */
+.map-demo-wrap { max-width:860px; margin:0 auto 28px; position:relative; z-index:1; }
+.map-demo-rail { display:grid; grid-template-columns:minmax(0,.85fr) auto minmax(0,1.5fr); gap:16px; align-items:center; background:#fff; border:2px solid var(--borde); border-radius:16px; padding:22px 20px; }
+.map-demo-array { display:flex; flex-direction:column; gap:7px; }
+.map-demo-item { font-family:'JetBrains Mono',monospace; font-size:11px; padding:8px 10px; border-radius:8px; background:var(--acento-azul-glow); border:1.5px solid rgba(59,130,246,.25); color:#1e40af; animation:mapItemTurno 4.8s ease-in-out infinite; }
+.map-demo-item:nth-child(2){ animation-delay:1.2s; }
+.map-demo-item:nth-child(3){ animation-delay:2.4s; }
+.map-demo-item:nth-child(4){ animation-delay:3.6s; }
+@keyframes mapItemTurno {
+  0%, 20% { background:var(--acento-azul); color:#fff; border-color:var(--acento-azul); transform:scale(1.04); }
+  26%, 100% { background:var(--acento-azul-glow); color:#1e40af; border-color:rgba(59,130,246,.25); transform:scale(1); }
+}
+.map-demo-fn { display:flex; justify-content:center; color:var(--acento-purpura); }
+.map-demo-fn svg { width:26px; height:26px; animation:propsArrow 1.6s ease-in-out infinite; }
+.map-demo-fn-lbl { font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:700; color:var(--texto-dimmer); text-align:center; margin-top:4px; letter-spacing:.04em; }
+.map-demo-out { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.map-demo-card { background:#fff; border:2px solid var(--borde); border-radius:10px; padding:9px 6px; text-align:center; opacity:0; transform:translateY(8px) scale(.9); animation:mapCardAparece 4.8s ease-in-out infinite; }
+.map-demo-card svg { width:16px; height:16px; color:var(--sena-verde-dark); margin:0 auto 4px; display:block; }
+.map-demo-card .t { font-size:9px; font-weight:700; color:var(--texto); line-height:1.25; }
+.map-demo-card:nth-child(1){ animation-delay:0s; }
+.map-demo-card:nth-child(2){ animation-delay:1.2s; }
+.map-demo-card:nth-child(3){ animation-delay:2.4s; }
+.map-demo-card:nth-child(4){ animation-delay:3.6s; }
+@keyframes mapCardAparece {
+  0% { opacity:0; transform:translateY(8px) scale(.9); border-color:var(--borde); box-shadow:none; }
+  10%, 100% { opacity:1; transform:translateY(0) scale(1); }
+  10%, 24% { border-color:var(--sena-verde); box-shadow:0 0 0 4px var(--sena-verde-glow); }
+  30%, 100% { border-color:var(--borde); box-shadow:none; }
+}
+@media(max-width:900px){ .map-demo-rail{ grid-template-columns:1fr; } .map-demo-fn svg{ transform:rotate(90deg); } }
+
+/* Demo animada — comparación sin key vs con key */
+.key-demo-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin:24px 0; position:relative; z-index:1; }
+@media(max-width:900px){ .key-demo-row{ grid-template-columns:1fr; } }
+.key-demo-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; background:#fff; border:2px solid var(--borde); border-radius:14px; padding:16px; }
+.key-demo-card { height:52px; border-radius:8px; background:var(--borde); }
+#demo-key-sin .key-demo-card { animation:domParpadeo 1.8s ease-in-out infinite; }
+#demo-key-sin .key-demo-card:nth-child(2){ animation-delay:.04s; }
+#demo-key-sin .key-demo-card:nth-child(3){ animation-delay:.08s; }
+#demo-key-sin .key-demo-card:nth-child(4){ animation-delay:.12s; }
+#demo-key-con .key-demo-card.cambia { animation:domHighlight 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .map-demo-item, .map-demo-card, .map-demo-fn svg { animation:none; }
+  .map-demo-card { opacity:1; transform:none; border-color:var(--sena-verde-border); }
+  #demo-key-sin .key-demo-card { animation:none; background:rgba(239,68,68,.35); }
+  #demo-key-con .key-demo-card.cambia { animation:none; background:var(--sena-verde); }
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">
+        <svg width="24" height="24" viewBox="0 0 64 62" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+          <g transform="translate(-377 -19)">
+            <path d="M409.164 19C412.922 19 415.992 22.09 415.992 25.8778 415.992 29.6656 412.932 32.7556 409.164 32.7556 405.397 32.7556 402.336 29.6656 402.336 25.8778 402.336 22.09 405.407 19 409.164 19"/>
+            <path d="M384.305 41.1884 384.305 41.2183C384.285 41.3379 384.275 41.4177 384.275 41.4675 384.275 41.8264 384.474 42.0855 384.873 42.265 385.282 42.4344 385.9 42.5241 386.747 42.5241 387.395 42.5241 387.893 42.4543 388.262 42.3148 388.631 42.1752 388.81 41.9759 388.81 41.7267 388.81 41.3479 388.082 41.0489 386.647 40.8096 386.478 40.7797 386.348 40.7598 386.268 40.7498 386.179 40.7299 386.039 40.71 385.86 40.6801 383.567 40.3013 382.092 39.8926 381.434 39.454 381.115 39.2347 380.876 38.9855 380.706 38.6965 380.547 38.4074 380.467 38.0785 380.467 37.7096 380.467 36.8125 380.995 36.1248 382.052 35.6563 383.109 35.1878 384.654 34.9486 386.677 34.9486 388.7 34.9486 390.166 35.1678 391.133 35.6064 392.1 36.045 392.578 36.7228 392.578 37.6399L392.578 37.7495 388.78 37.7495 388.78 37.7096C388.78 37.3907 388.591 37.1614 388.202 36.992 387.813 36.8325 387.255 36.7428 386.508 36.7428 385.929 36.7428 385.481 36.8026 385.182 36.9122 384.863 37.0318 384.713 37.1913 384.713 37.4006 384.713 37.7794 385.541 38.1084 387.195 38.3675 387.514 38.4174 387.764 38.4572 387.943 38.4871 389.119 38.6865 389.966 38.8559 390.465 38.9955 390.963 39.135 391.392 39.3045 391.761 39.4939 392.159 39.7132 392.478 39.9923 392.698 40.3312 392.917 40.6701 393.027 41.0389 393.027 41.4476 393.027 42.3746 392.448 43.0823 391.302 43.5907 390.156 44.0891 388.501 44.3383 386.348 44.3383 384.195 44.3383 382.67 44.099 381.723 43.6206 380.766 43.1421 380.298 42.3746 380.298 41.308L380.298 41.1685 384.305 41.1685ZM394.711 44.1987 394.711 35.0881 405.546 35.0881 405.546 37.0518 398.778 37.0518 398.778 38.5071 405.028 38.5071 405.028 40.4508 398.778 40.4508 398.778 42.2151 405.795 42.2151 405.795 44.2087 394.711 44.2087ZM407.5 44.1987 407.5 35.0881 412.643 35.0881 418.155 41.2084 418.155 35.0881 422.063 35.0881 422.063 44.1987 416.72 44.1987 411.387 38.0585 411.387 44.1987 407.49 44.1987ZM432.569 40.5604 430.625 37.2511 428.572 40.5604 432.579 40.5604ZM426.369 44.1987 422.292 44.1987 428.592 35.0881 433.107 35.0881 439.118 44.1987 434.592 44.1987 433.675 42.554 427.366 42.554 426.389 44.1987Z"/>
+            <path d="M389.309 76.3351 385.67 72.9161 396.735 53.6881C397.333 52.6415 396.585 51.3257 395.379 51.3257L377.267 51.3257 377.267 46.5113 406.413 46.5113 389.309 76.3351Z"/>
+            <path d="M428.701 76.3351 432.34 72.9161 421.275 53.6881C420.677 52.6415 421.425 51.3257 422.631 51.3257L440.743 51.3257 440.743 46.5113 411.597 46.5113 428.701 76.3351Z"/>
+            <path d="M408.965 51.5949C408.965 51.5949 409.005 51.5251 409.005 51.5251L425.432 78.7174 421.066 80.99 410.48 63.2373C409.852 62.1907 408.347 62.1907 407.729 63.2373 404.2 69.1981 397.213 80.99 397.213 80.99L392.947 78.8768C392.947 78.8768 408.088 53.09 408.965 51.5949"/>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="sidebar-title">ADSO 3293992</div>
+        <div class="sidebar-sub">Props y componentes — Sesión 4</div>
+      </div>
+    </div>
+    <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Ocultar menú lateral">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m8 9-3 3 3 3"/></svg>
+    </button>
+  </div>
+
+  <div class="sidebar-scroll">
+    <div class="nav-group">
+      <div class="nav-group-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        Contexto
+      </div>
+      <a href="#portada" class="nav-link active">
+        <span class="nav-link-num">01</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span>
+        <span class="nav-link-text">Portada Sesión</span>
+      </a>
+      <a href="#competencia" class="nav-link">
+        <span class="nav-link-num">02</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg></span>
+        <span class="nav-link-text">Competencia 220501096</span>
+      </a>
+      <a href="#plan" class="nav-link">
+        <span class="nav-link-num">03</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span>
+        <span class="nav-link-text">Plan de la sesión</span>
+      </a>
+      <a href="#logros" class="nav-link">
+        <span class="nav-link-num">04</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+        <span class="nav-link-text">Logros de hoy</span>
+      </a>
+      <a href="#partida" class="nav-link">
+        <span class="nav-link-num">05</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
+        <span class="nav-link-text">De dónde partimos</span>
+      </a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.91a1 1 0 0 0 0-1.83Z"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/></svg>
+        Conceptos
+      </div>
+      <a href="#problema-repeticion" class="nav-link">
+        <span class="nav-link-num">06</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span>
+        <span class="nav-link-text">El problema: 4 tarjetas copiadas</span>
+      </a>
+      <a href="#props" class="nav-link">
+        <span class="nav-link-num">07</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
+        <span class="nav-link-text">¿Qué son las props?</span>
+      </a>
+      <a href="#props-uso" class="nav-link">
+        <span class="nav-link-num">08</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg></span>
+        <span class="nav-link-text">Usar props con { }</span>
+      </a>
+      <a href="#array-datos" class="nav-link">
+        <span class="nav-link-num">09</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></span>
+        <span class="nav-link-text">Array de productos</span>
+      </a>
+      <a href="#map" class="nav-link">
+        <span class="nav-link-num">10</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>
+        <span class="nav-link-text">.map() — datos a tarjetas</span>
+      </a>
+      <a href="#key" class="nav-link">
+        <span class="nav-link-num">11</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg></span>
+        <span class="nav-link-text">key — identificador único</span>
+      </a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        Cierre
+      </div>
+      <a href="#prerequisitos" class="nav-link">
+        <span class="nav-link-num">12</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+        <span class="nav-link-text">Prerequisitos</span>
+      </a>
+      <a href="#resumen" class="nav-link">
+        <span class="nav-link-num">13</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        <span class="nav-link-text">Conceptos nuevos de hoy</span>
+      </a>
+      <a href="#antes-despues" class="nav-link">
+        <span class="nav-link-num">14</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg></span>
+        <span class="nav-link-text">Antes y después</span>
+      </a>
+      <a href="#entregable" class="nav-link">
+        <span class="nav-link-num">15</span>
+        <span class="nav-link-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <span class="nav-link-text">Entregable y cierre</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <a href="../../explorar.html" class="sidebar-dashboard-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      Volver al Hub
+    </a>
+    <div class="sidebar-corte-badge">
+      <span>Sesión 4 — Props</span>
+      <span>30 Nov</span>
+    </div>
+  </div>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+<button class="floating-sidebar-toggle" id="floating-toggle" onclick="toggleSidebar()" title="Mostrar menú lateral (15 slides)" aria-label="Abrir menú">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
+  <span>Menú (15 slides)</span>
+</button>
+
+<main class="main-content" id="main-content">
+
+<!-- ══════════ SLIDE 1 — PORTADA ══════════ -->
+<section class="slide" id="portada">
+  <div class="slide-block-badge contexto">Apertura & Presentación</div>
+  <div class="bg-dots"></div>
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+  <div class="slide-inner" style="position:relative;z-index:1;">
+    <div class="portada-tag"><span class="dot"></span> SESIÓN 4 · FASE REACT Y TAILWIND CSS</div>
+    <h1 class="portada-titulo">
+      TechStore Pro<br>
+      <span class="linea2">Props y componentes</span>
+      <span class="linea3">reutilizables</span>
+    </h1>
+    <p class="portada-desc">
+      En la Sesión 3 el navbar se convirtió en tu primer componente propio. Hoy le toca al catálogo: las 4 tarjetas copiadas a mano en <code>App.jsx</code> se reemplazan por un solo componente, <code>ProductCard.jsx</code>, que recibe los datos de cada producto por <strong>props</strong>. Los productos pasan a vivir en un array y el grid se genera solo con <code>.map()</code>.
+    </p>
+    <div class="portada-meta">
+      <div class="portada-meta-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg> Sesión 4</div>
+      <div class="portada-meta-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg> Props</div>
+      <div class="portada-meta-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> .map() y key</div>
+      <div class="portada-meta-item"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg> Fase React y Tailwind</div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 01 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 2 — COMPETENCIA ══════════ -->
+<section class="slide bg-alt" id="competencia">
+  <div class="slide-block-badge contexto">Marco de formación</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag purpura">Marco de formación</span>
+      <h2 class="sec-titulo">Competencia 220501096</h2>
+      <p class="sec-desc">Construcción del software de acuerdo con el diseño establecido. Todo lo que hacemos en esta fase construye evidencia real para estos 5 Resultados de Aprendizaje.</p>
+    </div>
+
+    <div class="rap-grid">
+      <div class="rap-card done">
+        <div class="rap-card-bar"></div>
+        <div class="rap-card-body">
+          <div class="rap-card-top">
+            <span class="rap-card-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg></span>
+            <span class="rap-card-status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg> Cerrado</span>
+          </div>
+          <div class="rap-card-id">RAP1</div>
+          <div class="rap-card-titulo">Planear</div>
+          <div class="rap-card-desc">Planear actividades de construcción según el diseño establecido.</div>
+        </div>
+      </div>
+      <div class="rap-card done">
+        <div class="rap-card-bar"></div>
+        <div class="rap-card-body">
+          <div class="rap-card-top">
+            <span class="rap-card-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg></span>
+            <span class="rap-card-status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg> Cerrado</span>
+          </div>
+          <div class="rap-card-id">RAP2</div>
+          <div class="rap-card-titulo">Base de datos</div>
+          <div class="rap-card-desc">Construir la base de datos a partir del modelo de datos. Cerrado en una fase anterior.</div>
+        </div>
+      </div>
+      <div class="rap-card active">
+        <div class="rap-card-bar"></div>
+        <div class="rap-card-body">
+          <div class="rap-card-top">
+            <span class="rap-card-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg></span>
+            <span class="rap-card-status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Hoy</span>
+          </div>
+          <div class="rap-card-id">RAP3</div>
+          <div class="rap-card-titulo">Componentes front-end</div>
+          <div class="rap-card-desc">Crear componentes front-end de acuerdo con el diseño. Hoy: la tarjeta de producto se convierte en <code>ProductCard.jsx</code>, un componente <strong>reutilizable</strong> que recibe sus datos por props.</div>
+        </div>
+      </div>
+      <div class="rap-card pending">
+        <div class="rap-card-bar"></div>
+        <div class="rap-card-body">
+          <div class="rap-card-top">
+            <span class="rap-card-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/></svg></span>
+            <span class="rap-card-status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> En curso</span>
+          </div>
+          <div class="rap-card-id">RAP4</div>
+          <div class="rap-card-titulo">Codificar</div>
+          <div class="rap-card-desc">Codificar el software según el diseño establecido. Hoy: código nuevo en <code>frontend-react/src/</code> — un array de objetos con los productos y <code>.map()</code> para generar el catálogo.</div>
+        </div>
+      </div>
+      <div class="rap-card pending">
+        <div class="rap-card-bar"></div>
+        <div class="rap-card-body">
+          <div class="rap-card-top">
+            <span class="rap-card-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg></span>
+            <span class="rap-card-status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> En curso</span>
+          </div>
+          <div class="rap-card-id">RAP5</div>
+          <div class="rap-card-titulo">Pruebas</div>
+          <div class="rap-card-desc">Realizar pruebas para verificar la funcionalidad. Hoy se prueba que el catálogo generado desde datos se ve igual que el escrito a mano, sin la advertencia de <code>key</code> en la consola.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box tip">
+      <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg> Dónde estamos hoy</div>
+      <div class="info-box-content">La Sesión 4 aporta evidencia directa a <strong>RAP3</strong> (un componente que se reutiliza con datos distintos, no solo un bloque movido a otro archivo) y a <strong>RAP4</strong> (datos en un array y renderizado con <code>.map()</code> sobre <code>frontend-react/</code>). Es el paso que deja el catálogo listo para recibir, en una sesión futura, los productos reales del backend.</div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 02 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 3 — PLAN ══════════ -->
+<section class="slide bg-alt" id="plan">
+  <div class="slide-block-badge contexto">Agenda</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag naranja">Agenda</span>
+      <h2 class="sec-titulo">Plan de la sesión</h2>
+      <p class="sec-desc">240 minutos para pasar de 4 tarjetas copiadas a un catálogo que se genera a partir de datos.</p>
+    </div>
+
+    <div class="roadmap-grid">
+      <div class="roadmap-card">
+        <div class="roadmap-num">1</div>
+        <div class="roadmap-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></svg></div>
+        <div class="roadmap-tag">0–30 min</div>
+        <div class="roadmap-titulo">Apertura</div>
+        <div class="roadmap-desc">El problema de las tarjetas repetidas, qué son las props, el array de datos, <code>.map()</code> y <code>key</code>.</div>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">2</div>
+        <div class="roadmap-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+        <div class="roadmap-tag">30–100 min</div>
+        <div class="roadmap-titulo">ProductCard.jsx con props</div>
+        <div class="roadmap-desc">Mover una tarjeta a su propio archivo y cambiar el texto fijo por <code>props.nombre</code>, <code>props.precio</code>... — Paso 1 de la guía.</div>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">3</div>
+        <div class="roadmap-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></div>
+        <div class="roadmap-tag">100–140 min</div>
+        <div class="roadmap-titulo">Array de productos</div>
+        <div class="roadmap-desc">Los 4 productos del catálogo pasan a ser 4 objetos dentro de <code>const productos = [ ... ]</code> — Paso 2.</div>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">4</div>
+        <div class="roadmap-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></div>
+        <div class="roadmap-tag">140–210 min</div>
+        <div class="roadmap-titulo">.map() y key</div>
+        <div class="roadmap-desc">Borrar las tarjetas escritas a mano y generarlas con <code>productos.map()</code>, cada una con su <code>key</code> — Pasos 3 y 4.</div>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">5</div>
+        <div class="roadmap-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div class="roadmap-tag">210–240 min</div>
+        <div class="roadmap-titulo">Cierre</div>
+        <div class="roadmap-desc">Revisión de entregables y vista previa de la Sesión 5 — componentes que recuerdan datos con <code>useState</code>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 03 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 4 — LOGROS ══════════ -->
+<section class="slide bg-teal" id="logros">
+  <div class="slide-block-badge contexto">Objetivos</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag teal">Objetivos</span>
+      <h2 class="sec-titulo">¿Qué vamos a lograr?</h2>
+      <p class="sec-desc">Al terminar la sesión, el catálogo de TechStore Pro se genera a partir de datos, no de código repetido — y en pantalla se ve exactamente igual.</p>
+    </div>
+
+    <div class="roadmap-grid">
+      <div class="roadmap-card">
+        <div class="roadmap-num">01</div>
+        <div class="roadmap-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>
+        <div class="roadmap-tag">Componente</div>
+        <div class="roadmap-titulo">ProductCard.jsx reutilizable</div>
+        <div class="roadmap-desc">Un solo componente, usado 4 veces con datos distintos — ya no 4 bloques de JSX casi idénticos.</div>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">02</div>
+        <div class="roadmap-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></div>
+        <div class="roadmap-tag">Datos</div>
+        <div class="roadmap-titulo">Array de productos</div>
+        <div class="roadmap-desc">Los 4 productos viven en un array de objetos: agregar un quinto producto ya no implica copiar JSX, solo agregar un dato.</div>
+      </div>
+      <div class="roadmap-card">
+        <div class="roadmap-num">03</div>
+        <div class="roadmap-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></div>
+        <div class="roadmap-tag">Renderizado</div>
+        <div class="roadmap-titulo">El grid se genera con .map()</div>
+        <div class="roadmap-desc"><code>App.jsx</code> recorre el array y dibuja una <code>&lt;ProductCard /&gt;</code> por producto, cada una con su <code>key</code>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 04 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 5 — DE DÓNDE PARTIMOS ══════════ -->
+<section class="slide" id="partida">
+  <div class="slide-block-badge contexto">Punto de partida</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag verde">Punto de partida</span>
+      <h2 class="sec-titulo">Lo que tu proyecto ya tiene de la Sesión 3</h2>
+      <p class="sec-desc">Todo esto quedó funcionando la sesión pasada, entre la apertura, la guía 02, los ejercicios 03 y la guía 04 de GitHub. Hoy no se toca nada de esta lista: se suma un componente nuevo encima.</p>
+    </div>
+
+    <div class="concepto-grid">
+      <div class="concepto-card verde">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></svg>
+        <div class="concepto-titulo">Qué es React</div>
+        <div class="concepto-desc">Una librería de JavaScript (no un lenguaje nuevo) para armar interfaces con componentes. Venía instalada desde la Sesión 1 con <code>--template react</code>: <code>App.jsx</code> siempre fue un componente.</div>
+      </div>
+      <div class="concepto-card azul">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        <div class="concepto-titulo">Virtual DOM</div>
+        <div class="concepto-desc">React compara una copia en memoria del antes y el después y actualiza <strong>solo lo que cambió</strong>, en vez de recrear todo como hace <code>innerHTML =</code>. No se programa: es interno de React.</div>
+      </div>
+      <div class="concepto-card teal">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <div class="concepto-titulo">JSX y sus reglas</div>
+        <div class="concepto-desc">Un solo elemento raíz por <code>return</code>, <code>className</code> en vez de <code>class</code>, toda etiqueta se cierra (<code>&lt;img /&gt;</code>), <code>{ }</code> para meter JavaScript y mayúscula = componente.</div>
+      </div>
+      <div class="concepto-card purpura">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="7" x="14" y="3" rx="1"/><path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3"/></svg>
+        <div class="concepto-titulo">Componente = función</div>
+        <div class="concepto-desc">Una función de JavaScript con nombre en mayúscula que devuelve JSX. Se usa como si fuera una etiqueta HTML: <code>&lt;Navbar /&gt;</code>. Como una pieza de LEGO que se fabrica una vez y se reutiliza.</div>
+      </div>
+      <div class="concepto-card naranja">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg>
+        <div class="concepto-titulo">Navbar.jsx separado</div>
+        <div class="concepto-desc">El <code>&lt;nav&gt;</code> se cortó de <code>App.jsx</code> y se pegó en <code>src/Navbar.jsx</code>, dentro de <code>function Navbar()</code>, con <code>export default Navbar;</code> al final del archivo.</div>
+      </div>
+      <div class="concepto-card amarillo">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+        <div class="concepto-titulo">import y &lt;Navbar /&gt; en App.jsx</div>
+        <div class="concepto-desc"><code>import Navbar from './Navbar.jsx';</code> en la primera línea y <code>&lt;Navbar /&gt;</code> donde estaba el <code>&lt;nav&gt;</code>. Es el mismo mecanismo que <code>main.jsx</code> usa con <code>&lt;App /&gt;</code>.</div>
+      </div>
+      <div class="concepto-card rojo">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        <div class="concepto-titulo">Ejercicios 03 — Footer.jsx</div>
+        <div class="concepto-desc">Con el mismo patrón, el <code>&lt;footer&gt;</code> pasó a <code>src/Footer.jsx</code> y <code>App.jsx</code> quedó ensamblando <code>&lt;Navbar /&gt;</code>, el catálogo y <code>&lt;Footer /&gt;</code>. Además: encontrar 4 errores típicos de JSX. Era opcional.</div>
+      </div>
+      <div class="concepto-card azul">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+        <div class="concepto-titulo">Guía 04 — proyecto en GitHub</div>
+        <div class="concepto-desc"><code>git init</code>, <code>.gitignore</code> (sin <code>node_modules</code> ni <code>.env</code>), primer commit, repositorio en GitHub, <code>git push</code> y el instructor agregado como colaborador.</div>
+      </div>
+    </div>
+
+    <div class="info-box warning">
+      <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Lo que todavía falta</div>
+      <div class="info-box-content">El navbar (y el footer, si hiciste los ejercicios) ya son componentes, pero el catálogo no: las <strong>4 tarjetas de producto</strong> (Mouse, Teclado, Monitor y Audífonos) siguen escritas a mano dentro del <code>&lt;section&gt;</code> de <code>App.jsx</code>. Es el mismo bloque <code>&lt;div className="flex flex-col gap-2 ..."&gt;</code> copiado 4 veces, donde solo cambian el nombre, la descripción y el precio. Si mañana cambia el diseño de la tarjeta, hay que editarlo 4 veces. Eso es exactamente lo que resolvemos hoy: un componente <code>ProductCard</code> que recibe los datos por <strong>props</strong>, un array con los productos y <code>.map()</code> para generar las tarjetas.</div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 05 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 6 — EL PROBLEMA ══════════ -->
+<section class="slide bg-azul" id="problema-repeticion">
+  <div class="slide-block-badge teoria">El problema</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag rojo">El problema</span>
+      <h2 class="sec-titulo">El código repetido que ya tienes en tu proyecto</h2>
+      <p class="sec-desc">Dentro del <code>&lt;section&gt;</code> del catálogo hay 4 bloques de tarjeta: mismo HTML, mismas clases de Tailwind, solo cambia el texto. Así se ven los dos primeros:</p>
+    </div>
+
+    <div class="code-editor" style="max-width:760px;margin:0 auto 20px;">
+      <div class="code-editor-header">
+        <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+        <div class="code-editor-title">frontend-react/src/App.jsx — estado actual (dentro del &lt;section&gt;)</div>
+        <span class="code-editor-badge antes">repetido</span>
+      </div>
+      <div class="code-editor-body">
+        <div class="cl"><span class="ln">1</span><span class="code"><span class="cm">{/* Tarjeta 1 */}</span></span></div>
+        <div class="cl"><span class="ln">2</span><span class="code"><span class="punc">&lt;</span><span class="tag">div</span> <span class="attr">className</span>=<span class="str">"flex flex-col gap-2 p-4 rounded-xl shadow-md bg-white"</span><span class="punc">&gt;</span></span></div>
+        <div class="cl"><span class="ln">3</span><span class="code">  <span class="punc">&lt;</span><span class="tag">img</span> <span class="attr">src</span>=<span class="str">"https://placehold.co/300x200"</span> <span class="attr">className</span>=<span class="str">"rounded-lg"</span> <span class="punc">/&gt;</span></span></div>
+        <div class="cl"><span class="ln">4</span><span class="code">  <span class="punc">&lt;</span><span class="tag">h3</span> <span class="attr">className</span>=<span class="str">"font-bold text-lg"</span><span class="punc">&gt;</span><span class="edit">Mouse Inalámbrico</span><span class="punc">&lt;/</span><span class="tag">h3</span><span class="punc">&gt;</span></span></div>
+        <div class="cl"><span class="ln">5</span><span class="code">  <span class="punc">&lt;</span><span class="tag">p</span> <span class="attr">className</span>=<span class="str">"text-texto-dim text-sm"</span><span class="punc">&gt;</span><span class="edit">Mouse ergonómico, conexión Bluetooth</span><span class="punc">&lt;/</span><span class="tag">p</span><span class="punc">&gt;</span></span></div>
+        <div class="cl"><span class="ln">6</span><span class="code">  <span class="punc">&lt;</span><span class="tag">p</span> <span class="attr">className</span>=<span class="str">"text-verde font-extrabold"</span><span class="punc">&gt;</span><span class="edit">$89.900</span><span class="punc">&lt;/</span><span class="tag">p</span><span class="punc">&gt;</span></span></div>
+        <div class="cl"><span class="ln">7</span><span class="code"><span class="punc">&lt;/</span><span class="tag">div</span><span class="punc">&gt;</span></span></div>
+        <div class="cl"><span class="ln">8</span><span class="code"></span></div>
+        <div class="cl"><span class="ln">9</span><span class="code"><span class="cm">{/* Tarjeta 2 — el mismo bloque otra vez */}</span></span></div>
+        <div class="cl"><span class="ln">10</span><span class="code"><span class="punc">&lt;</span><span class="tag">div</span> <span class="attr">className</span>=<span class="str">"flex flex-col gap-2 p-4 rounded-xl shadow-md bg-white"</span><span class="punc">&gt;</span></span></div>
+        <div class="cl"><span class="ln">11</span><span class="code">  <span class="punc">&lt;</span><span class="tag">img</span> <span class="attr">src</span>=<span class="str">"https://placehold.co/300x200"</span> <span class="attr">className</span>=<span class="str">"rounded-lg"</span> <span class="punc">/&gt;</span></span></div>
+        <div class="cl"><span class="ln">12</span><span class="code">  <span class="punc">&lt;</span><span class="tag">h3</span> <span class="attr">className</span>=<span class="str">"font-bold text-lg"</span><span class="punc">&gt;</span><span class="edit">Teclado Mecánico</span><span class="punc">&lt;/</span><span class="tag">h3</span><span class="punc">&gt;</span></span></div>
+        <div class="cl"><span class="ln">13</span><span class="code">  <span class="punc">&lt;</span><span class="tag">p</span> <span class="attr">className</span>=<span class="str">"text-texto-dim text-sm"</span><span class="punc">&gt;</span><span class="edit">Switches azules, retroiluminado RGB</span><span class="punc">&lt;/</span><span class="tag">p</span><span class="punc">&gt;</span></span></div>
+        <div class="cl"><span class="ln">14</span><span class="code">  <span class="punc">&lt;</span><span class="tag">p</span> <span class="attr">className</span>=<span class="str">"text-verde font-extrabold"</span><span class="punc">&gt;</span><span class="edit">$149.900</span><span class="punc">&lt;/</span><span class="tag">p</span><span class="punc">&gt;</span></span></div>
+        <div class="cl"><span class="ln">15</span><span class="code"><span class="punc">&lt;/</span><span class="tag">div</span><span class="punc">&gt;</span></span></div>
+        <div class="cl"><span class="ln">16</span><span class="code"></span></div>
+        <div class="cl"><span class="ln">17</span><span class="code"><span class="cm">{/* ...y 2 veces más: Monitor 24" y Audífonos Bluetooth */}</span></span></div>
+      </div>
+    </div>
+
+    <div class="tabla-wrap" style="max-width:760px;margin:0 auto;">
+      <table>
+        <thead><tr><th>Parte de la tarjeta</th><th>¿Cambia entre tarjetas?</th><th>Ejemplo</th></tr></thead>
+        <tbody>
+          <tr><td>Estructura y clases de Tailwind</td><td>No — es idéntica en las 4</td><td><code>flex flex-col gap-2 p-4 rounded-xl ...</code></td></tr>
+          <tr><td>Imagen</td><td>Hoy no (las 4 usan la misma de prueba), pero cada producto real tendrá la suya</td><td><code>https://placehold.co/300x200</code></td></tr>
+          <tr><td>Nombre</td><td>Sí</td><td>Mouse Inalámbrico / Teclado Mecánico</td></tr>
+          <tr><td>Descripción</td><td>Sí</td><td>Mouse ergonómico... / Switches azules...</td></tr>
+          <tr><td>Precio</td><td>Sí</td><td><code>$89.900</code> / <code>$149.900</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-box-grid">
+      <div class="info-box danger">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg> Por qué esto es un problema</div>
+        <div class="info-box-content">Si mañana cambia el diseño de la tarjeta (por ejemplo, una etiqueta de "Nuevo" o un botón "Agregar al carrito"), hay que editarlo <strong>4 veces</strong>. Y cuando el catálogo se conecte al backend y lleguen 50 productos, serían 50 copias del mismo bloque. Un solo error de tipeo en una copia y esa tarjeta se ve distinta a las demás.</div>
+      </div>
+      <div class="info-box warning">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> No es un error de la Sesión 2</div>
+        <div class="info-box-content">Para 4 tarjetas de práctica, copiar y pegar fue la forma más simple de aprender el grid y los breakpoints. El problema aparece al crecer, y React tiene una solución exacta: un componente que recibe <strong>datos diferentes</strong> cada vez que se usa.</div>
+      </div>
+    </div>
+
+    <div class="info-box tip">
+      <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Qué te llevas para la práctica de hoy</div>
+      <div class="info-box-content">Lo que <strong>no cambia</strong> (estructura y clases) va a vivir una sola vez dentro de <code>ProductCard.jsx</code>. Lo que <strong>sí cambia</strong> (nombre, descripción, precio e imagen) se convierte en props: los espacios en blanco que se llenan distinto en cada tarjeta.</div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 06 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 7 — ¿QUÉ SON LAS PROPS? ══════════ -->
+<section class="slide bg-verde" id="props">
+  <div class="slide-block-badge teoria">Concepto</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag verde">Concepto</span>
+      <h2 class="sec-titulo">Props — datos que entran a un componente</h2>
+      <p class="sec-desc">"Props" es la forma corta de <em>properties</em> (propiedades). Son la manera en que un componente <strong>padre</strong> (<code>App</code>) le pasa información a un componente <strong>hijo</strong> (<code>ProductCard</code>), escribiéndola como atributos — igual que el <code>src</code> de una etiqueta <code>&lt;img&gt;</code>.</p>
+    </div>
+
+    <div class="props-demo-wrap">
+      <div class="dom-demo-label"><span class="punto verde"></span> Simulación — el mismo molde, 4 juegos de datos distintos</div>
+      <div class="props-flow">
+        <div class="props-col">
+          <div class="props-col-title">App.jsx · padre</div>
+          <div class="props-source">
+            <div class="props-dato">nombre="Mouse Inalámbrico" precio="$89.900"</div>
+            <div class="props-dato">nombre="Teclado Mecánico" precio="$149.900"</div>
+            <div class="props-dato">nombre='Monitor 24"' precio="$899.900"</div>
+            <div class="props-dato">nombre="Audífonos Bluetooth" precio="$199.900"</div>
+          </div>
+        </div>
+        <div class="props-arrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+        <div class="props-col">
+          <div class="props-col-title">ProductCard · hijo</div>
+          <div class="props-molde">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            function ProductCard(props)
+            <small>El molde: misma estructura, mismas clases</small>
+          </div>
+        </div>
+        <div class="props-arrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+        <div class="props-col">
+          <div class="props-col-title">Navegador · resultado</div>
+          <div class="props-cards">
+            <div class="props-card-mini"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg><span>Mouse<span class="pr">$89.900</span></span></div>
+            <div class="props-card-mini"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/></svg><span>Teclado<span class="pr">$149.900</span></span></div>
+            <div class="props-card-mini"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg><span>Monitor<span class="pr">$899.900</span></span></div>
+            <div class="props-card-mini"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg><span>Audífonos<span class="pr">$199.900</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="dom-demo-caption">En cada turno, <code>App</code> le entrega al molde un juego de datos distinto (las props) y el molde devuelve <strong>una tarjeta</strong>. Un solo componente, 4 resultados.</div>
+    </div>
+
+    <div class="concepto-grid">
+      <div class="concepto-card verde">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <div class="concepto-titulo">Se pasan como atributos</div>
+        <div class="concepto-desc">Igual que <code>&lt;img src="..." /&gt;</code>: cada atributo que escribas en <code>&lt;ProductCard nombre="..." /&gt;</code> es una prop.</div>
+      </div>
+      <div class="concepto-card verde">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+        <div class="concepto-titulo">El hijo las recibe como parámetro</div>
+        <div class="concepto-desc"><code>function ProductCard(props)</code> — <code>props</code> es un objeto con todo lo que el padre le pasó: <code>props.nombre</code>, <code>props.precio</code>...</div>
+      </div>
+      <div class="concepto-card verde">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <div class="concepto-titulo">Son de solo lectura</div>
+        <div class="concepto-desc">El hijo nunca modifica sus props: solo las usa para mostrar algo. Cuando un componente necesite cambiar un dato por sí mismo, se usa <code>useState</code> (próxima sesión).</div>
+      </div>
+    </div>
+
+    <div class="info-box-grid">
+      <div class="info-box purpura">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> Analogía: un formulario impreso</div>
+        <div class="info-box-content">Piensa en un formulario de inscripción impreso: el diseño, los recuadros y los títulos son iguales para todos. Lo único que cambia es lo que cada persona escribe en los espacios en blanco. <code>ProductCard</code> es el formulario; las props son lo que se escribe en los espacios.</div>
+      </div>
+      <div class="info-box tip">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> La idea clave de hoy</div>
+        <div class="info-box-content">Un solo componente <code>ProductCard</code>, usado 4 veces con props distintas, reemplaza 4 bloques de JSX casi idénticos. El componente es el <strong>molde</strong>; las props son lo que cambia en cada copia.</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 07 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 8 — USAR PROPS CON { } ══════════ -->
+<section class="slide bg-teal" id="props-uso">
+  <div class="slide-block-badge teoria">Concepto</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag teal">Concepto</span>
+      <h2 class="sec-titulo">Usar las props dentro del JSX con { }</h2>
+      <p class="sec-desc">Dentro del componente, cada prop se inserta en el JSX con llaves — la misma regla de JSX de la Sesión 3: <code>{ }</code> para meter JavaScript dentro del HTML. Del lado del padre, las props se escriben como atributos.</p>
+    </div>
+
+    <div class="slide-2col">
+      <div class="slide-2col-code">
+        <div class="code-editor">
+          <div class="code-editor-header">
+            <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+            <div class="code-editor-title">frontend-react/src/ProductCard.jsx (hijo)</div>
+            <span class="code-editor-badge despues">recibe</span>
+          </div>
+          <div class="code-editor-body">
+            <div class="cl"><span class="ln">1</span><span class="code"><span class="prop">function</span> <span class="sel">ProductCard</span>(<span class="var">props</span>) {</span></div>
+            <div class="cl indent-1"><span class="ln">2</span><span class="code"><span class="prop">return</span> (</span></div>
+            <div class="cl indent-1"><span class="ln">3</span><span class="code">  <span class="punc">&lt;</span><span class="tag">div</span> <span class="attr">className</span>=<span class="str">"flex flex-col ..."</span><span class="punc">&gt;</span></span></div>
+            <div class="cl indent-1"><span class="ln">4</span><span class="code">    <span class="punc">&lt;</span><span class="tag">img</span> <span class="attr">src</span>=<span class="edit">{props.imagen}</span> <span class="punc">/&gt;</span></span></div>
+            <div class="cl indent-1"><span class="ln">5</span><span class="code">    <span class="punc">&lt;</span><span class="tag">h3</span><span class="punc">&gt;</span><span class="edit">{props.nombre}</span><span class="punc">&lt;/</span><span class="tag">h3</span><span class="punc">&gt;</span></span></div>
+            <div class="cl indent-1"><span class="ln">6</span><span class="code">    <span class="punc">&lt;</span><span class="tag">p</span><span class="punc">&gt;</span><span class="edit">{props.descripcion}</span><span class="punc">&lt;/</span><span class="tag">p</span><span class="punc">&gt;</span></span></div>
+            <div class="cl indent-1"><span class="ln">7</span><span class="code">    <span class="punc">&lt;</span><span class="tag">p</span><span class="punc">&gt;</span><span class="edit">{props.precio}</span><span class="punc">&lt;/</span><span class="tag">p</span><span class="punc">&gt;</span></span></div>
+            <div class="cl indent-1"><span class="ln">8</span><span class="code">  <span class="punc">&lt;/</span><span class="tag">div</span><span class="punc">&gt;</span></span></div>
+            <div class="cl indent-1"><span class="ln">9</span><span class="code">);</span></div>
+            <div class="cl"><span class="ln">10</span><span class="code">}</span></div>
+          </div>
+        </div>
+        <div class="code-editor">
+          <div class="code-editor-header">
+            <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+            <div class="code-editor-title">frontend-react/src/App.jsx (padre)</div>
+            <span class="code-editor-badge despues">entrega</span>
+          </div>
+          <div class="code-editor-body">
+            <div class="cl"><span class="ln">1</span><span class="code"><span class="punc">&lt;</span><span class="tag">ProductCard</span></span></div>
+            <div class="cl indent-1"><span class="ln">2</span><span class="code"><span class="attr">nombre</span>=<span class="str">"Mouse Inalámbrico"</span></span></div>
+            <div class="cl indent-1"><span class="ln">3</span><span class="code"><span class="attr">precio</span>=<span class="str">"$89.900"</span></span></div>
+            <div class="cl"><span class="ln">4</span><span class="code"><span class="punc">/&gt;</span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tabla-wrap" style="margin:0;">
+        <table>
+          <thead><tr><th>Parte</th><th>Cómo se lee</th></tr></thead>
+          <tbody>
+            <tr><td><code>function ProductCard(props)</code></td><td>El parámetro <code>props</code> recibe automáticamente todos los atributos que el padre escribió en <code>&lt;ProductCard ... /&gt;</code></td></tr>
+            <tr><td><code>props.nombre</code></td><td>Lee el valor de la prop <code>nombre</code> — igual que leer cualquier propiedad de un objeto de JavaScript</td></tr>
+            <tr><td><code>{props.nombre}</code></td><td>Las llaves meten ese valor dentro del contenido de la etiqueta</td></tr>
+            <tr><td><code>src={props.imagen}</code></td><td>En un atributo, las llaves <strong>reemplazan las comillas</strong>: el valor viene de JavaScript, no es texto fijo</td></tr>
+            <tr><td><code>nombre="Mouse Inalámbrico"</code></td><td>Del lado del padre: el nombre de la prop a la izquierda del <code>=</code> y su valor a la derecha</td></tr>
+            <tr><td>La prop se llama igual en los dos archivos</td><td>Lo que el padre llama <code>nombre</code> es exactamente lo que el hijo lee como <code>props.nombre</code> — mismas mayúsculas y minúsculas</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="info-box-grid">
+      <div class="info-box warning">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Las llaves son obligatorias</div>
+        <div class="info-box-content">Si escribes <code>&lt;h3&gt;props.nombre&lt;/h3&gt;</code> sin llaves, JSX lo trata como texto normal y en pantalla aparece literalmente "props.nombre" en vez de "Mouse Inalámbrico".</div>
+      </div>
+      <div class="info-box info">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> ¿Por qué "props" y no "parámetros"?</div>
+        <div class="info-box-content">Técnicamente sí es un parámetro de la función. "props" es solo el nombre que la comunidad de React usa por convención, porque ese parámetro siempre trae las propiedades que el padre le pasó. Podría llamarse distinto, pero todo el mundo usa <code>props</code>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 08 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 9 — ARRAY DE DATOS ══════════ -->
+<section class="slide" id="array-datos">
+  <div class="slide-block-badge teoria">Concepto</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag azul">Concepto</span>
+      <h2 class="sec-titulo">Los datos viven en un array, no en el JSX</h2>
+      <p class="sec-desc">En vez de escribir 4 veces <code>&lt;ProductCard nombre="..." precio="..." /&gt;</code>, los 4 productos se guardan en un <strong>array de objetos</strong> de JavaScript: una lista donde cada elemento es un producto con sus datos.</p>
+    </div>
+
+    <div class="code-editor" style="max-width:760px;margin:0 auto 20px;">
+      <div class="code-editor-header">
+        <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+        <div class="code-editor-title">frontend-react/src/App.jsx — arriba de function App() (resumido)</div>
+      </div>
+      <div class="code-editor-body">
+        <div class="cl"><span class="ln">1</span><span class="code"><span class="prop">const</span> <span class="var">productos</span> = [</span></div>
+        <div class="cl indent-1"><span class="ln">2</span><span class="code">{ <span class="attr">nombre</span>: <span class="str">"Mouse Inalámbrico"</span>, <span class="attr">precio</span>: <span class="str">"$89.900"</span>, <span class="cm">/* ... */</span> },</span></div>
+        <div class="cl indent-1"><span class="ln">3</span><span class="code">{ <span class="attr">nombre</span>: <span class="str">"Teclado Mecánico"</span>, <span class="attr">precio</span>: <span class="str">"$149.900"</span>, <span class="cm">/* ... */</span> },</span></div>
+        <div class="cl indent-1"><span class="ln">4</span><span class="code">{ <span class="attr">nombre</span>: <span class="str">"Monitor 24\""</span>, <span class="attr">precio</span>: <span class="str">"$899.900"</span>, <span class="cm">/* ... */</span> },</span></div>
+        <div class="cl indent-1"><span class="ln">5</span><span class="code">{ <span class="attr">nombre</span>: <span class="str">"Audífonos Bluetooth"</span>, <span class="attr">precio</span>: <span class="str">"$199.900"</span>, <span class="cm">/* ... */</span> },</span></div>
+        <div class="cl"><span class="ln">6</span><span class="code">];</span></div>
+      </div>
+    </div>
+
+    <div class="tabla-wrap" style="max-width:760px;margin:0 auto;">
+      <table>
+        <thead><tr><th>Parte</th><th>Qué significa</th></tr></thead>
+        <tbody>
+          <tr><td><code>const productos</code></td><td>Una constante llamada <code>productos</code>: el nombre de la lista</td></tr>
+          <tr><td><code>[ ... ]</code></td><td>Los corchetes crean un <strong>array</strong>: una lista ordenada de elementos separados por comas</td></tr>
+          <tr><td><code>{ nombre: ..., precio: ... }</code></td><td>Las llaves crean un <strong>objeto</strong>: un producto con sus propiedades (<code>clave: valor</code>)</td></tr>
+          <tr><td><code>"$89.900"</code></td><td>El precio va como texto, con el mismo formato que usa el backend de TechStore Pro</td></tr>
+          <tr><td><code>"Monitor 24\""</code></td><td>El <code>\"</code> es una comilla <strong>dentro</strong> del texto: la barra le dice a JavaScript que esa comilla no cierra el texto</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ejemplo-chips" style="justify-content:center;">
+      <div class="ejemplo-chip"><code>productos[0]</code><span class="flecha">→</span> Mouse Inalámbrico</div>
+      <div class="ejemplo-chip"><code>productos[1]</code><span class="flecha">→</span> Teclado Mecánico</div>
+      <div class="ejemplo-chip"><code>productos[2]</code><span class="flecha">→</span> Monitor 24"</div>
+      <div class="ejemplo-chip"><code>productos[3]</code><span class="flecha">→</span> Audífonos Bluetooth</div>
+    </div>
+
+    <div class="info-box tip">
+      <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Por qué esto importa para después</div>
+      <div class="info-box-content">Cuando en una sesión futura el catálogo se conecte al backend (<code>GET /api/productos</code>), la API va a devolver justamente esto: un array de objetos. Lo que practicas hoy con datos de prueba es la misma estructura que se usará con datos reales — solo cambiará de dónde salen.</div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 09 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 10 — .map() ══════════ -->
+<section class="slide bg-alt" id="map">
+  <div class="slide-block-badge teoria">Concepto</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag purpura">Concepto</span>
+      <h2 class="sec-titulo">.map() — de un array de datos a un array de tarjetas</h2>
+      <p class="sec-desc"><code>.map()</code> es un método de los arrays de JavaScript: recorre la lista y, por cada elemento, devuelve algo nuevo. Ya lo viste en la apertura de la Sesión 3 (<code>productos.map(crearTarjeta)</code> para fabricar texto HTML). Hoy lo usas para fabricar componentes <code>&lt;ProductCard /&gt;</code>.</p>
+    </div>
+
+    <div class="map-demo-wrap">
+      <div class="dom-demo-label"><span class="punto verde"></span> Simulación en vivo — un producto entra, una tarjeta sale</div>
+      <div class="map-demo-rail">
+        <div class="map-demo-array">
+          <div class="map-demo-item">Mouse Inalámbrico</div>
+          <div class="map-demo-item">Teclado Mecánico</div>
+          <div class="map-demo-item">Monitor 24"</div>
+          <div class="map-demo-item">Audífonos Bluetooth</div>
+        </div>
+        <div>
+          <div class="map-demo-fn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+          <div class="map-demo-fn-lbl">.map((p) =&gt;<br>&lt;ProductCard/&gt;)</div>
+        </div>
+        <div class="map-demo-out">
+          <div class="map-demo-card"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg><div class="t">Mouse</div></div>
+          <div class="map-demo-card"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M7 16h10"/></svg><div class="t">Teclado</div></div>
+          <div class="map-demo-card"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg><div class="t">Monitor</div></div>
+          <div class="map-demo-card"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg><div class="t">Audífonos</div></div>
+        </div>
+      </div>
+      <div class="dom-demo-caption">Mira el ciclo: cada producto del array se resalta, pasa por la función y su tarjeta aparece en el mismo instante — así es como <code>.map()</code> fabrica las 4 tarjetas, una por una, sin que escribas ninguna a mano.</div>
+    </div>
+
+    <div class="code-editor" style="max-width:760px;margin:0 auto 20px;">
+      <div class="code-editor-header">
+        <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+        <div class="code-editor-title">frontend-react/src/App.jsx — dentro del return</div>
+        <span class="code-editor-badge despues">con .map()</span>
+      </div>
+      <div class="code-editor-body">
+        <div class="cl"><span class="ln">1</span><span class="code"><span class="punc">&lt;</span><span class="tag">section</span> <span class="attr">className</span>=<span class="str">"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"</span><span class="punc">&gt;</span></span></div>
+        <div class="cl indent-1"><span class="ln">2</span><span class="code">{<span class="var">productos</span>.<span class="sel">map</span>((<span class="var">p</span>) =&gt; (</span></div>
+        <div class="cl indent-1"><span class="ln">3</span><span class="code">  <span class="punc">&lt;</span><span class="tag">ProductCard</span></span></div>
+        <div class="cl indent-1"><span class="ln">4</span><span class="code">    <span class="attr">key</span>={<span class="var">p</span>.nombre}</span></div>
+        <div class="cl indent-1"><span class="ln">5</span><span class="code">    <span class="attr">nombre</span>={<span class="var">p</span>.nombre}</span></div>
+        <div class="cl indent-1"><span class="ln">6</span><span class="code">    <span class="attr">precio</span>={<span class="var">p</span>.precio}</span></div>
+        <div class="cl indent-1"><span class="ln">7</span><span class="code">  <span class="punc">/&gt;</span></span></div>
+        <div class="cl indent-1"><span class="ln">8</span><span class="code">))}</span></div>
+        <div class="cl"><span class="ln">9</span><span class="code"><span class="punc">&lt;/</span><span class="tag">section</span><span class="punc">&gt;</span></span></div>
+      </div>
+    </div>
+
+    <div class="tabla-wrap" style="max-width:760px;margin:0 auto;">
+      <table>
+        <thead><tr><th>Línea</th><th>Qué hace</th></tr></thead>
+        <tbody>
+          <tr><td>2 — <code>{ ... }</code></td><td>Las llaves de afuera abren JavaScript dentro del JSX del <code>&lt;section&gt;</code></td></tr>
+          <tr><td>2 — <code>productos.map(</code></td><td>"Recorre el array <code>productos</code>, uno por uno"</td></tr>
+          <tr><td>2 — <code>(p) =&gt; (</code></td><td>Una función flecha: <code>p</code> es el producto del turno actual y lo que va entre paréntesis es lo que se devuelve por cada uno</td></tr>
+          <tr><td>3 a 7 — <code>&lt;ProductCard ... /&gt;</code></td><td>La tarjeta que se fabrica en cada turno, con los datos de <code>p</code> pasados como props</td></tr>
+          <tr><td>4 — <code>key={p.nombre}</code></td><td>El identificador único de cada tarjeta (siguiente slide)</td></tr>
+          <tr><td>8 — <code>))}</code></td><td>Cierra, en orden: el paréntesis del JSX devuelto, el de <code>.map(</code> y la llave de JavaScript</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flujo-row">
+      <div class="flujo-nodo azul">
+        <div class="flujo-lbl">datos</div>
+        <div class="flujo-nom">productos</div>
+        <div class="flujo-sub">4 objetos</div>
+      </div>
+      <div class="flujo-arrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+      <div class="flujo-nodo purpura">
+        <div class="flujo-lbl">recorre</div>
+        <div class="flujo-nom">.map((p) =&gt; ...)</div>
+        <div class="flujo-sub">1 turno por producto</div>
+      </div>
+      <div class="flujo-arrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+      <div class="flujo-nodo verde">
+        <div class="flujo-lbl">fabrica</div>
+        <div class="flujo-nom">&lt;ProductCard /&gt;</div>
+        <div class="flujo-sub">4 componentes</div>
+      </div>
+      <div class="flujo-arrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+      <div class="flujo-nodo naranja">
+        <div class="flujo-lbl">dibuja</div>
+        <div class="flujo-nom">Navegador</div>
+        <div class="flujo-sub">4 tarjetas en el grid</div>
+      </div>
+    </div>
+
+    <div class="dom-compare">
+      <div class="dom-box mal">
+        <div class="dom-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg> Antes de hoy</div>
+        <div class="dom-box-desc">4 bloques de JSX escritos a mano (unas 28 líneas). Agregar un quinto producto significa copiar y pegar un bloque entero y cambiarle los textos.</div>
+      </div>
+      <div class="dom-vs">VS</div>
+      <div class="dom-box bien">
+        <div class="dom-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Con .map()</div>
+        <div class="dom-box-desc">Un solo <code>&lt;ProductCard /&gt;</code> que se repite solo, una vez por producto. Agregar un quinto producto significa agregar un objeto al array — el JSX no se toca.</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 10 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 11 — KEY ══════════ -->
+<section class="slide bg-azul" id="key">
+  <div class="slide-block-badge teoria">Concepto</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag azul">Concepto</span>
+      <h2 class="sec-titulo">key — el identificador que React necesita</h2>
+      <p class="sec-desc">Cuando generas una lista de componentes con <code>.map()</code>, React pide una prop especial llamada <code>key</code> en cada elemento. No cambia lo que se ve, pero React la necesita para trabajar bien.</p>
+    </div>
+
+    <div class="key-demo-row">
+      <div>
+        <div class="dom-demo-label"><span class="punto rojo"></span> Sin key — React no sabe cuál tarjeta cambió</div>
+        <div class="key-demo-grid" id="demo-key-sin">
+          <div class="key-demo-card"></div>
+          <div class="key-demo-card"></div>
+          <div class="key-demo-card"></div>
+          <div class="key-demo-card"></div>
+        </div>
+        <div class="dom-demo-caption">Al cambiar la lista, React vuelve a comparar las 4 tarjetas una por una para adivinar qué pasó.</div>
+      </div>
+      <div>
+        <div class="dom-demo-label"><span class="punto verde"></span> Con key — React identifica cada tarjeta</div>
+        <div class="key-demo-grid" id="demo-key-con">
+          <div class="key-demo-card"></div>
+          <div class="key-demo-card cambia"></div>
+          <div class="key-demo-card"></div>
+          <div class="key-demo-card"></div>
+        </div>
+        <div class="dom-demo-caption">Con <code>key={p.nombre}</code>, React reconoce cada tarjeta por su identificador y actualiza <strong>solo</strong> la que realmente cambió.</div>
+      </div>
+    </div>
+
+    <div class="concepto-grid">
+      <div class="concepto-card azul">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>
+        <div class="concepto-titulo">¿Para qué sirve?</div>
+        <div class="concepto-desc">Le permite a React (y a su Virtual DOM, Sesión 3) saber cuál tarjeta es cuál entre una actualización y otra. Así, si la lista cambia, actualiza solo la tarjeta que cambió.</div>
+      </div>
+      <div class="concepto-card azul">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
+        <div class="concepto-titulo">Único entre hermanos</div>
+        <div class="concepto-desc">Dos tarjetas de la misma lista no pueden tener el mismo <code>key</code>. Hoy se usa <code>p.nombre</code> porque los 4 productos tienen nombres distintos.</div>
+      </div>
+      <div class="concepto-card azul">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+        <div class="concepto-titulo">No llega al componente</div>
+        <div class="concepto-desc"><code>key</code> es solo para React: no llega como prop normal. Dentro de <code>ProductCard</code>, <code>props.key</code> no existe.</div>
+      </div>
+    </div>
+
+    <div class="info-box-grid">
+      <div class="info-box warning">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Si se te olvida el key</div>
+        <div class="info-box-content">El catálogo se ve bien en pantalla, pero la consola del navegador muestra una advertencia: <code>Each child in a list should have a unique "key" prop</code>. Hoy no rompe nada, pero puede causar errores reales cuando la lista cambie mientras la página está abierta (filtrar, ordenar, agregar al carrito).</div>
+      </div>
+      <div class="info-box info">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> ¿Y cuando lleguen los productos reales?</div>
+        <div class="info-box-content">Los productos que vengan del backend traerán su propio identificador (un <code>id</code>), y ese será el <code>key</code> ideal. Mientras tanto, el nombre cumple la regla porque no se repite.</div>
+      </div>
+    </div>
+
+    <div class="info-box tip">
+      <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Qué te llevas para la práctica de hoy</div>
+      <div class="info-box-content">El <code>key</code> se escribe <strong>dentro</strong> de <code>&lt;ProductCard ... /&gt;</code>, en el elemento que devuelve el <code>.map()</code>, junto con las demás props. Al terminar, la consola debe quedar sin la advertencia de <code>key</code>.</div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 11 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 12 — PREREQUISITOS ══════════ -->
+<section class="slide bg-alt" id="prerequisitos">
+  <div class="slide-block-badge contexto">Antes de empezar</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag amarillo">Antes de empezar</span>
+      <h2 class="sec-titulo">Prerequisitos</h2>
+      <p class="sec-desc">Todo lo de hoy se construye sobre lo que ya existe de las Sesiones 1 a 3 — no hay instalación nueva.</p>
+    </div>
+
+    <div class="info-box-grid">
+      <div class="info-box tip">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> frontend-react/ funcionando</div>
+        <div class="info-box-content">Vite + Tailwind corriendo con <code>npm run dev</code> en <code>localhost:5173</code> sin errores.</div>
+      </div>
+      <div class="info-box tip">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Navbar.jsx ya separado</div>
+        <div class="info-box-content">El componente de la Sesión 3 sigue funcionando con <code>import</code> y <code>&lt;Navbar /&gt;</code>. Hoy no se toca (tampoco <code>Footer.jsx</code>, si lo hiciste).</div>
+      </div>
+      <div class="info-box tip">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Catálogo con 4 tarjetas</div>
+        <div class="info-box-content">Las 4 tarjetas de la Sesión 2 siguen escritas en <code>App.jsx</code>. Hoy se convierten en datos + 1 componente.</div>
+      </div>
+      <div class="info-box info">
+        <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg> Se crea un archivo nuevo</div>
+        <div class="info-box-content"><code>src/ProductCard.jsx</code> — el siguiente componente propio del proyecto, con el mismo patrón de <code>Navbar.jsx</code> más las props.</div>
+      </div>
+    </div>
+
+    <div class="info-box warning">
+      <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> No hace falta instalar nada</div>
+      <div class="info-box-content">Props y <code>key</code> son parte de React, y <code>.map()</code> es parte de JavaScript. Si todavía no separaste <code>Navbar.jsx</code>, termina primero la guía 02 de la Sesión 3: hoy se asume que ese patrón ya funciona.</div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 12 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 13 — RESUMEN DE CONCEPTOS ══════════ -->
+<section class="slide" id="resumen">
+  <div class="slide-block-badge teoria">Referencia rápida</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag purpura">Referencia rápida</span>
+      <h2 class="sec-titulo">Los conceptos nuevos de hoy</h2>
+      <p class="sec-desc">Todo lo de las Sesiones 1 a 3 (Tailwind, JSX, componentes, import/export) sigue funcionando igual — esto es lo que se suma hoy.</p>
+    </div>
+
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Concepto</th><th>Qué significa</th><th>Ejemplo en TechStore Pro</th></tr></thead>
+        <tbody>
+          <tr><td>Props</td><td>Datos que un componente padre le pasa a un componente hijo, escritos como atributos</td><td><code>&lt;ProductCard nombre="Mouse Inalámbrico" /&gt;</code></td></tr>
+          <tr><td><code>props.nombreDeLaProp</code></td><td>Forma de leer una prop dentro del componente que la recibe</td><td><code>{props.precio}</code></td></tr>
+          <tr><td>Componente reutilizable</td><td>Un mismo componente que se usa varias veces con datos distintos</td><td><code>ProductCard</code> usado 4 veces</td></tr>
+          <tr><td>Array de objetos</td><td>Lista de JavaScript donde cada elemento es un objeto con propiedades</td><td><code>const productos = [ {...}, {...} ]</code></td></tr>
+          <tr><td><code>.map()</code></td><td>Recorre un array y devuelve algo nuevo por cada elemento: aquí, un componente</td><td><code>productos.map((p) =&gt; &lt;ProductCard ... /&gt;)</code></td></tr>
+          <tr><td><code>key</code></td><td>Prop especial y única en cada elemento de una lista generada con <code>.map()</code></td><td><code>key={p.nombre}</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 13 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 14 — ANTES Y DESPUÉS ══════════ -->
+<section class="slide bg-teal" id="antes-despues">
+  <div class="slide-block-badge teoria">En resumen</div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <span class="sec-tag teal">En resumen</span>
+      <h2 class="sec-titulo">De 4 tarjetas copiadas a datos + 1 componente</h2>
+      <p class="sec-desc">El mismo resultado visual de siempre: el cambio es de organización del código, no de diseño. Si al terminar el catálogo se ve distinto, algo se movió de más o de menos.</p>
+    </div>
+
+    <div class="dom-compare">
+      <div class="dom-box mal">
+        <div class="dom-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Antes (Sesiones 2 y 3)</div>
+        <div class="dom-box-desc"><code>App.jsx</code> con 4 bloques <code>&lt;div className="flex flex-col ..."&gt;</code> escritos a mano dentro del <code>&lt;section&gt;</code>.</div>
+      </div>
+      <div class="dom-vs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+      <div class="dom-box bien">
+        <div class="dom-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg> Después de hoy</div>
+        <div class="dom-box-desc"><code>src/ProductCard.jsx</code> — el molde con props.<br><code>App.jsx</code> — el array <code>productos</code> y <code>productos.map()</code> dentro del <code>&lt;section&gt;</code>.</div>
+      </div>
+    </div>
+
+    <div class="slide-2col">
+      <div class="code-editor">
+        <div class="code-editor-header">
+          <div class="term-dot r"></div><div class="term-dot y"></div><div class="term-dot g"></div>
+          <div class="code-editor-title">frontend-react/src/ — al terminar la guía 02</div>
+        </div>
+        <div class="code-editor-body">
+          <div class="cl"><span class="ln">1</span><span class="code"><span class="sel">src/</span></span></div>
+          <div class="cl"><span class="ln">2</span><span class="code">├── assets/</span></div>
+          <div class="cl"><span class="ln">3</span><span class="code">├── App.css          <span class="cm">(huérfano, de la plantilla)</span></span></div>
+          <div class="cl"><span class="ln">4</span><span class="code">├── App.jsx          <span class="cm">array + productos.map()</span></span></div>
+          <div class="cl"><span class="ln">5</span><span class="code">├── Footer.jsx       <span class="cm">(si hiciste los ejercicios S3)</span></span></div>
+          <div class="cl"><span class="ln">6</span><span class="code">├── index.css        <span class="cm">@import "tailwindcss" + @theme</span></span></div>
+          <div class="cl"><span class="ln">7</span><span class="code">├── main.jsx         <span class="cm">importa y usa &lt;App /&gt;</span></span></div>
+          <div class="cl"><span class="ln">8</span><span class="code">├── Navbar.jsx       <span class="cm">de la Sesión 3, sin cambios</span></span></div>
+          <div class="cl"><span class="ln">9</span><span class="code">└── <span class="edit">ProductCard.jsx</span>  <span class="cm">NUEVO — function ProductCard(props)</span></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="browser-mock">
+          <div class="browser-bar"><span class="browser-dot r"></span><span class="browser-dot y"></span><span class="browser-dot g"></span></div>
+          <div class="demo-grid cols-2">
+            <div class="demo-card"><span class="img"></span><div class="t">Mouse Inalámbrico</div><div class="p">$89.900</div></div>
+            <div class="demo-card"><span class="img"></span><div class="t">Teclado Mecánico</div><div class="p">$149.900</div></div>
+            <div class="demo-card"><span class="img"></span><div class="t">Monitor 24"</div><div class="p">$899.900</div></div>
+            <div class="demo-card"><span class="img"></span><div class="t">Audífonos Bluetooth</div><div class="p">$199.900</div></div>
+          </div>
+        </div>
+        <div class="device-label"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Lo que ve el usuario: exactamente lo mismo de antes</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 14 / 15</div>
+</section>
+
+<!-- ══════════ SLIDE 15 — ENTREGABLE ══════════ -->
+<section class="slide bg-verde" id="entregable">
+  <div class="slide-block-badge taller">Cierre · Sesión 4</div>
+  <div class="bg-dots"></div>
+  <div class="slide-inner">
+    <div class="sec-header">
+      <h2 class="sec-titulo">¡Empezamos!</h2>
+    </div>
+
+    <div class="entregable-box">
+      <div class="entregable-title">Criterios de evaluación</div>
+      <ul class="entregable-list">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <code>src/ProductCard.jsx</code> creado: recibe <code>props</code> (nombre, descripción, precio, imagen), las usa con <code>{ }</code> y termina en <code>export default ProductCard</code></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> <code>App.jsx</code> importa <code>ProductCard</code> y tiene el array <code>productos</code> con los 4 productos del catálogo</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> El grid se genera con <code>productos.map()</code>, usando <code>&lt;ProductCard /&gt;</code> con un <code>key</code> único</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> El catálogo se ve exactamente igual que antes — mismo diseño, mismos 4 productos; navbar y footer sin cambios</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Sin la advertencia de <code>key</code> ni errores en la consola del navegador o en la terminal de Vite</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Probado en <code>localhost:5173</code>: un cambio en el array se refleja solo en su tarjeta, sin tocar el JSX</li>
+      </ul>
+    </div>
+
+    <div class="concepto-grid" style="margin-top:24px;">
+      <div class="concepto-card azul">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+        <div class="concepto-titulo">02 — Guía paso a paso</div>
+        <div class="concepto-desc">La parte <strong>obligatoria</strong> de hoy: crear <code>ProductCard.jsx</code> con props, el array de productos y el grid con <code>.map()</code> y <code>key</code>.</div>
+        <a href="02_GUIA_PROPS_COMPONENTES_S4.html" target="_blank" style="display:inline-block;margin-top:10px;color:#1e40af;font-weight:700;text-decoration:underline;font-size:13px;">Abrir guía →</a>
+      </div>
+      <div class="concepto-card teal">
+        <svg class="concepto-icon ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        <div class="concepto-titulo">03 — Ejercicios de práctica</div>
+        <div class="concepto-desc"><strong>Opcional</strong> — solo si sobra tiempo después de terminar la guía 02. Un quinto producto, una prop nueva (<code>stock</code>), una prop faltante a propósito y "encuentra el error".</div>
+        <a href="03_EJERCICIOS_PRACTICA_S4.html" target="_blank" style="display:inline-block;margin-top:10px;color:#0369a1;font-weight:700;text-decoration:underline;font-size:13px;">Abrir ejercicios →</a>
+      </div>
+    </div>
+
+    <div class="info-box teal" style="margin-top:20px;">
+      <div class="info-box-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg> Próxima sesión — S5</div>
+      <div class="info-box-content">Estado y eventos con <code>useState</code>: la primera vez que un componente "recuerda" algo entre clics. Las props llegan desde afuera y son de solo lectura; el estado es el dato que el propio componente puede cambiar.</div>
+    </div>
+  </div>
+  <div class="slide-num-badge">SLIDE 15 / 15</div>
+</section>
+
+</main>
+
+<script>
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const main = document.getElementById('main-content');
+  const toggleBtn = document.getElementById('floating-toggle');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  if (window.innerWidth <= 1024) {
+    const abierto = sidebar.classList.toggle('open');
+    backdrop.classList.toggle('active', abierto);
+  } else {
+    const colapsado = sidebar.classList.toggle('collapsed');
+    main.classList.toggle('expanded', colapsado);
+    toggleBtn.classList.toggle('visible', colapsado);
+  }
+}
+
+document.querySelectorAll('.sidebar .nav-link').forEach((link) => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth <= 1024) {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('active');
+    }
+  });
+});
+
+const secciones = document.querySelectorAll('section.slide[id]');
+const enlaces = document.querySelectorAll('.sidebar .nav-link');
+const observador = new IntersectionObserver((entradas) => {
+  entradas.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    enlaces.forEach((l) => {
+      const activo = l.getAttribute('href') === '#' + id;
+      l.classList.toggle('active', activo);
+      if (activo) l.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  });
+}, { root: null, rootMargin: '-15% 0px -65% 0px', threshold: 0 });
+secciones.forEach((s) => observador.observe(s));
+</script>
+</body>
+</html>
