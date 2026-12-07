@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de Estudio S5 — useState y Eventos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg:#F4F2EC; --surface:#ffffff; --surface2:#ECE9DF; --border:#e5e1d4;
+  --txt:#0f172a; --txt-dim:#64748b;
+  --accent:#0284c7; --accent-glow:rgba(2,132,199,.10);
+  --green:#16a34a; --green-bg:rgba(22,163,74,.10);
+  --red:#dc2626; --red-bg:rgba(220,38,38,.08);
+  --yellow:#d97706; --yellow-bg:rgba(217,119,6,.10);
+  --purple:#7c3aed; --purple-bg:rgba(124,58,237,.08);
+  --teal:#018751; --teal-bg:rgba(1,135,81,.09);
+  --code-bg:#0d1117; --sidebar-w:260px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.7;display:flex;min-height:100vh;}
+/* PENDIENTE DE APROBACIÓN: sin bloqueo de copiar/pegar todavía — se activa cuando el instructor confirme. */
+pre, pre * { user-select:text; }
+
+.sidebar{width:var(--sidebar-w);flex-shrink:0;position:fixed;top:0;left:0;bottom:0;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:24px 0 40px;display:flex;flex-direction:column;}
+.sidebar-brand{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:16px;}
+.sidebar-brand .curso{font-size:11px;color:var(--teal);font-weight:600;letter-spacing:.08em;text-transform:uppercase;}
+.sidebar-brand h1{font-size:14px;font-weight:700;color:var(--txt);margin-top:4px;line-height:1.3;}
+.sidebar-brand .ficha{font-size:11px;color:var(--txt-dim);margin-top:2px;}
+.progress-wrap{padding:16px 20px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--txt-dim);margin-bottom:8px;}
+.progress-label span:last-child{color:var(--teal);font-weight:700;}
+.progress-bar-bg{height:6px;background:var(--surface2);border-radius:10px;overflow:hidden;}
+.progress-bar-fill{height:100%;background:var(--teal);border-radius:10px;transition:width .4s ease;width:0%;}
+.nav-section{padding:0 12px;margin-bottom:4px;}
+.nav-label{font-size:10px;color:var(--txt-dim);letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:8px 8px 4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--txt-dim);font-size:13px;font-weight:500;text-decoration:none;transition:background .15s,color .15s;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:var(--accent-glow);color:var(--txt);}
+.nav-item.active{background:var(--accent-glow);color:var(--accent);}
+.nav-item.active .nav-dot{background:var(--accent);}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .15s;}
+.nav-item:hover .nav-dot{background:var(--txt-dim);}
+.nav-item.done{color:var(--teal);}
+.nav-item.done .nav-dot{background:var(--teal);}
+.sidebar-footer{margin-top:auto;padding:14px 20px;border-top:1px solid var(--border);}
+.sidebar-hub-link{display:flex;align-items:center;gap:8px;color:var(--accent);text-decoration:none;font-size:12.5px;font-weight:700;padding:8px 10px;border-radius:8px;transition:background .15s;}
+.sidebar-hub-link:hover{background:var(--accent-glow);}
+
+.main{margin-left:var(--sidebar-w);flex:1;padding:48px 56px 80px;max-width:820px;}
+
+.page-header{margin-bottom:48px;padding-bottom:32px;border-bottom:1px solid var(--border);}
+.page-tag{font-size:11px;color:var(--teal);letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:8px;}
+.page-title{font-size:28px;font-weight:700;color:var(--txt);line-height:1.2;text-wrap:balance;}
+.page-subtitle{font-size:14px;color:var(--txt-dim);margin-top:8px;}
+.page-warning{margin-top:20px;background:var(--yellow-bg);border:1px solid rgba(245,158,11,.25);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--yellow);font-weight:500;}
+.page-warning.rojo{background:var(--red-bg);border-color:rgba(220,38,38,.25);color:var(--red);}
+
+.intro-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:32px 36px;margin-bottom:52px;}
+.intro-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:10px;}
+.intro-title{font-size:20px;font-weight:800;color:var(--txt);line-height:1.25;margin-bottom:10px;}
+.intro-sub{font-size:14px;color:var(--txt-dim);margin-bottom:20px;line-height:1.6;}
+.intro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.intro-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.intro-item-icon{margin-bottom:8px;color:var(--teal);}
+.intro-item-icon svg{width:22px;height:22px;}
+.intro-item-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--txt-dim);margin-bottom:4px;}
+.intro-item-desc{font-size:13px;color:var(--txt);font-weight:500;line-height:1.4;}
+
+.section{margin-bottom:56px;scroll-margin-top:32px;}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.step-badge{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;background:var(--accent-glow);color:var(--accent);border:1px solid rgba(59,130,246,.3);border-radius:6px;padding:3px 10px;white-space:nowrap;letter-spacing:.04em;flex-shrink:0;}
+.step-badge.green{background:var(--green-bg);color:var(--green);border-color:rgba(34,197,94,.3);}
+.step-badge.yellow{background:var(--yellow-bg);color:var(--yellow);border-color:rgba(245,158,11,.3);}
+.step-badge.extra{background:var(--purple-bg);color:var(--purple);border-color:rgba(167,139,250,.3);}
+.step-badge.teal{background:var(--teal-bg);color:var(--teal);border-color:rgba(45,212,191,.3);}
+.section-title{font-size:20px;font-weight:700;color:var(--txt);text-wrap:balance;}
+
+.step-list{display:flex;flex-direction:column;gap:20px;}
+.step-item{display:flex;gap:16px;}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--accent);font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.step-body{flex:1;}
+.step-body p{color:var(--txt);font-size:14px;}
+.step-body strong{color:var(--txt);font-weight:600;}
+
+.code-wrap{margin:12px 0;border-radius:10px;overflow:hidden;border:1px solid var(--border);}
+.code-header{display:flex;align-items:center;gap:8px;background:var(--surface2);padding:8px 14px;border-bottom:1px solid var(--border);}
+.code-dots{display:flex;gap:5px;}
+.code-dot{width:10px;height:10px;border-radius:50%;}
+.code-dot.r{background:#ff5f57;} .code-dot.y{background:#febc2e;} .code-dot.g{background:#28c840;}
+.code-filename{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--txt-dim);flex:1;}
+.code-tag{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;}
+.code-tag.blue{background:rgba(59,130,246,.15);color:var(--accent);}
+.code-tag.green{background:var(--green-bg);color:var(--green);}
+.code-tag.yellow{background:var(--yellow-bg);color:var(--yellow);}
+.code-tag.purple{background:var(--purple-bg);color:var(--purple);}
+pre{background:var(--code-bg);padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.65;color:#abb2bf;}
+pre .c{color:#5c6370;} pre .k{color:#c678dd;} pre .s{color:#98c379;}
+pre .f{color:#61afef;} pre .n{color:#e5c07b;} pre .y{color:#d19a66;}
+pre .edit{color:#fbbf24;background:rgba(245,158,11,.12);border-radius:3px;padding:0 2px;}
+
+.callout{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:8px;font-size:13px;margin:14px 0;line-height:1.5;}
+.callout.ok{background:var(--green-bg);border:1px solid rgba(34,197,94,.2);color:var(--green);}
+.callout.err{background:var(--red-bg);border:1px solid rgba(248,113,113,.2);color:var(--red);}
+.callout.warn{background:var(--yellow-bg);border:1px solid rgba(245,158,11,.2);color:var(--yellow);}
+.callout.info{background:var(--accent-glow);border:1px solid rgba(59,130,246,.2);color:#1e40af;}
+.callout.teal{background:var(--teal-bg);border:1px solid rgba(45,212,191,.2);color:var(--teal);}
+.callout.tip{background:var(--green-bg);border:1px solid rgba(34,197,94,.2);color:var(--green);}
+.callout-icon{flex-shrink:0;margin-top:1px;}
+.callout-icon svg{width:15px;height:15px;}
+.callout strong{color:inherit;font-weight:600;}
+
+.table-wrap{overflow-x:auto;margin:16px 0;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:var(--surface2);color:var(--txt-dim);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);}
+td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--txt);vertical-align:top;}
+td:first-child{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--teal);}
+tr:last-child td{border-bottom:none;}
+
+.checklist{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.checklist li{display:flex;align-items:flex-start;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--txt-dim);cursor:pointer;transition:all .15s;}
+.checklist li:hover{border-color:var(--teal);}
+.checklist li.marcado{background:var(--teal-bg);border-color:rgba(45,212,191,.35);color:var(--txt);}
+.check-box{width:18px;height:18px;border-radius:4px;border:2px solid var(--border);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--teal);}
+.checklist li.marcado .check-box{border-color:var(--teal);background:var(--teal-bg);}
+.checklist li strong{color:var(--txt);font-weight:600;}
+code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--surface2);padding:1px 6px;border-radius:4px;color:#0369a1;}
+
+.complete-btn{display:flex;align-items:center;gap:10px;margin-top:28px;padding:14px 20px;background:var(--teal-bg);border:1px solid rgba(45,212,191,.3);border-radius:10px;color:var(--teal);font-size:14px;font-weight:600;cursor:pointer;width:100%;transition:all .2s;font-family:'Inter',sans-serif;}
+.complete-btn:hover{border-color:var(--teal);}
+.complete-btn.done{cursor:default;}
+.complete-btn .btn-icon{display:flex;}
+.complete-btn .btn-txt{flex:1;text-align:left;}
+.complete-btn .btn-badge{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;background:rgba(45,212,191,.15);color:var(--teal);opacity:0;}
+.complete-btn.done .btn-badge{opacity:1;}
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:999;}
+
+.submit-wrap{margin-top:28px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}
+.submit-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px 20px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;}
+.submit-btn:hover{background:#2f6fe0;transform:translateY(-1px);}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.submit-status{margin-top:10px;font-size:12.5px;text-align:center;color:var(--txt-dim);}
+.submit-status.ok{color:var(--green);}
+.submit-status.err{color:var(--red);}
+
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+h1,h2,.page-title,.sidebar-brand h1{font-family:'Syne','Inter',sans-serif;}
+pre,pre *,.code-block,.code-block *{color:#e2e8f0;}
+.sidebar{box-shadow:0 10px 30px -10px rgba(15,23,42,.07);}
+
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:inline-block;}
+
+.aprendiz-wrap{padding:14px 20px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+.aprendiz-label{font-size:10px;color:var(--txt-dim);letter-spacing:.1em;text-transform:uppercase;font-weight:600;display:block;margin-bottom:6px;}
+.aprendiz-trigger{width:100%;display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:9px 10px;color:var(--txt);font:600 12.5px 'Inter',sans-serif;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s;}
+.aprendiz-trigger:hover{border-color:var(--teal);}
+.aprendiz-trigger:focus-visible,.aprendiz-trigger[aria-expanded="true"]{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-bg);}
+.aprendiz-trigger.falta{border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow-bg);}
+.aprendiz-trigger svg{flex-shrink:0;color:var(--teal);}
+.aprendiz-trigger .aprendiz-chev{margin-left:auto;color:var(--txt-dim);transition:transform .2s;}
+.aprendiz-trigger[aria-expanded="true"] .aprendiz-chev{transform:rotate(180deg);}
+.aprendiz-trigger-text{flex:1;min-width:0;line-height:1.3;word-break:break-word;}
+.aprendiz-trigger-text.placeholder{color:var(--txt-dim);font-weight:500;}
+.aprendiz-panel{position:fixed;z-index:60;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;box-shadow:0 18px 40px -12px rgba(15,23,42,.25);overflow:hidden;}
+.aprendiz-panel[hidden]{display:none;}
+.aprendiz-search{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);color:var(--txt-dim);}
+.aprendiz-search input{flex:1;min-width:0;border:0;background:transparent;font:500 12.5px 'Inter',sans-serif;color:var(--txt);outline:none;user-select:text;}
+.aprendiz-list{list-style:none;max-height:224px;overflow-y:auto;padding:4px;}
+.aprendiz-list li{display:flex;white-space:nowrap;line-height:1.35;align-items:center;gap:8px;padding:7px 8px;border-radius:7px;font-size:12px;font-weight:500;color:var(--txt);cursor:pointer;}
+.aprendiz-list li[hidden]{display:none;}
+.aprendiz-list li:hover,.aprendiz-list li.activo{background:var(--surface2);}
+.aprendiz-list li[aria-selected="true"]{background:var(--teal-bg);color:var(--teal);font-weight:700;}
+.aprendiz-list li svg{margin-left:auto;flex-shrink:0;opacity:0;}
+.aprendiz-list li[aria-selected="true"] svg{opacity:1;}
+.aprendiz-empty{padding:12px;font-size:12px;color:var(--txt-dim);text-align:center;}
+.aprendiz-empty[hidden]{display:none;}
+
+.step-time{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--txt-dim);background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;white-space:nowrap;flex-shrink:0;}
+.check-box svg{width:12px;height:12px;}
+.compare2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0;}
+.compare2 .cbox{border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:var(--surface);}
+.compare2 .cbox.mal{background:var(--red-bg);border-color:rgba(220,38,38,.2);}
+.compare2 .cbox.bien{background:var(--green-bg);border-color:rgba(22,163,74,.25);}
+.compare2 .t{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;margin-bottom:4px;}
+.compare2 .cbox.mal .t{color:var(--red);} .compare2 .cbox.bien .t{color:var(--green);}
+.compare2 .d{font-size:13px;color:var(--txt-dim);line-height:1.55;}
+@media(max-width:700px){.compare2{grid-template-columns:1fr;}}
+
+.sidebar{transition:transform .3s cubic-bezier(.16,1,.3,1);}
+.sidebar.collapsed{transform:translateX(-100%);}
+.main{transition:margin-left .3s cubic-bezier(.16,1,.3,1);}
+.main.expanded{margin-left:0;}
+.sidebar-brand{position:relative;}
+.sidebar-collapse-btn{position:absolute;top:-2px;right:-2px;background:transparent;border:1px solid transparent;color:var(--txt-dim);width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;flex-shrink:0;}
+.sidebar-collapse-btn:hover{background:var(--surface2);color:var(--txt);border-color:var(--border);}
+.sidebar-collapse-btn svg{width:15px;height:15px;}
+.floating-sidebar-toggle{position:fixed;top:18px;left:20px;z-index:999;background:var(--surface);border:1px solid var(--border);color:var(--txt);height:38px;padding:0 14px 0 10px;border-radius:10px;box-shadow:0 6px 18px rgba(15,23,42,.08),0 2px 4px rgba(0,0,0,.04);display:none;align-items:center;gap:8px;cursor:pointer;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;transition:all .25s cubic-bezier(.16,1,.3,1);}
+.floating-sidebar-toggle:hover{color:var(--teal);border-color:var(--teal);box-shadow:0 8px 22px rgba(1,135,81,.18);transform:translateY(-1px);}
+.sidebar.collapsed ~ .floating-sidebar-toggle,.floating-sidebar-toggle.visible{display:inline-flex !important;animation:fadeInToggle .25s ease-out forwards;}
+@keyframes fadeInToggle{from{opacity:0;transform:translateX(-12px);}to{opacity:1;transform:translateX(0);}}
+.sidebar-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:900;opacity:0;pointer-events:none;transition:opacity .25s ease;}
+.sidebar-backdrop.active{opacity:1;pointer-events:auto;}
+@media(max-width:1024px){
+  .sidebar{transform:translateX(-100%);z-index:1200;}
+  .sidebar.open{transform:translateX(0);box-shadow:10px 0 35px rgba(0,0,0,.25);}
+  .main{margin-left:0 !important;}
+  .floating-sidebar-toggle{display:flex !important;z-index:1050;}
+}
+@media(max-width:768px){
+  .floating-sidebar-toggle{top:12px;left:14px;height:34px;padding:0 10px;font-size:11px;}
+  .floating-sidebar-toggle span{display:none;}
+}
+</style>
+<canvas class="confetti-wrap" id="confetti-canvas"></canvas>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <button type="button" class="sidebar-collapse-btn" id="sidebar-collapse-btn" onclick="toggleSidebar()" title="Ocultar menú lateral" aria-label="Ocultar menú lateral">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 10-2 2 2 2"/></svg>
+    </button>
+    <div class="curso">SENA ADSO · S5</div>
+    <h1>useState y Eventos — Guía de Estudio</h1>
+    <div class="ficha">Ficha 3293992 · Dic 2026 · Descolarizada</div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Progreso</span><span id="progress-txt">0 / 7</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  </div>
+  <div class="aprendiz-wrap">
+    <span class="aprendiz-label" id="aprendiz-label">Aprendiz</span>
+    <button type="button" class="aprendiz-trigger" id="aprendiz-trigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="aprendiz-label aprendiz-trigger-text">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="aprendiz-trigger-text placeholder" id="aprendiz-trigger-text">Selecciona tu nombre</span>
+      <svg class="aprendiz-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="aprendiz-panel" id="aprendiz-panel" hidden>
+      <div class="aprendiz-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="aprendiz-search" placeholder="Buscar mi nombre..." autocomplete="off" aria-label="Buscar mi nombre"></div>
+      <ul class="aprendiz-list" id="aprendiz-list" role="listbox" aria-labelledby="aprendiz-label">
+      <li role="option" aria-selected="false" data-nombre="ELIANA MILDRETH VARELA NUPAN">Eliana Mildreth Varela Nupan<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="ERICK JULIAN CUBILLOS PEÑA">Erick Julian Cubillos Peña<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="ERICK SANTIAGO QUIMBAYA RIVERO">Erick Santiago Quimbaya Rivero<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JAIRO ALEXIS ORTIZ CALDERON">Jairo Alexis Ortiz Calderon<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JESUS ERNEY LAGOS COLLAZOS">Jesus Erney Lagos Collazos<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JHON ALEJANDRO OLAYA LUGO">Jhon Alejandro Olaya Lugo<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JHOSMAN ALBERTO QUIROGA CANDELA">Jhosman Alberto Quiroga Candela<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JOHAN ANDRES COLLAZOS CARDONA">Johan Andres Collazos Cardona<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JORGE DAVID DEVIA PIPICANO">Jorge David Devia Pipicano<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JORGE STIVEN CANO VARGAS">Jorge Stiven Cano Vargas<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JOSE ALEJANDRO RODRIGUEZ CALDERON">Jose Alejandro Rodriguez Calderon<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JOSE ISLEN MORALES CALDERON">Jose Islen Morales Calderon<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JUAN CARLOS GUERRERO MENDEZ">Juan Carlos Guerrero Mendez<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JUAN ESTEBAN VILLARREAL RAMIREZ">Juan Esteban Villarreal Ramirez<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JUAN STIVEN JIMENEZ CEDEÑO">Juan Stiven Jimenez Cedeño<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="JULIAN DAVID DUSSAN QUINTERO">Julian David Dussan Quintero<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="KEISSY DAIANA BENITEZ TRUJILLO">Keissy Daiana Benitez Trujillo<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="LADY MILENA ORTIZ VARGAS">Lady Milena Ortiz Vargas<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="LAURA VALENTINA PARRA URRIAGO">Laura Valentina Parra Urriago<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="NIKOL FERNANDA YUCO VARGAS">Nikol Fernanda Yuco Vargas<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="SAMUEL GERARDO CHAVARRO GARCIA">Samuel Gerardo Chavarro Garcia<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="SARA JULIANA GUZMAN MUÑOZ">Sara Juliana Guzman Muñoz<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="SARA MILENA AVILA GARCIA">Sara Milena Avila Garcia<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="SEBASTIAN CALDERON SANTANA">Sebastian Calderon Santana<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="TOMAS SARMIENTO RIVERA">Tomas Sarmiento Rivera<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="YEICI TATIANA BURGOS ANZOLA">Yeici Tatiana Burgos Anzola<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      <li role="option" aria-selected="false" data-nombre="YILVER ARLEX JOVEL ANGARITA">Yilver Arlex Jovel Angarita<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></li>
+      </ul>
+      <div class="aprendiz-empty" id="aprendiz-empty" hidden>Sin coincidencias</div>
+    </div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Antes de empezar</div>
+    <a class="nav-item active" href="#s5-paso0"><span class="nav-dot"></span>Paso 0 — Proyecto corriendo</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Mecánica</div>
+    <a class="nav-item" href="#s5-paso1"><span class="nav-dot"></span>Paso 1 — Contador.jsx</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Input</div>
+    <a class="nav-item" href="#s5-paso2"><span class="nav-dot"></span>Paso 2 — Buscador controlado</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Filtrado</div>
+    <a class="nav-item" href="#s5-paso3"><span class="nav-dot"></span>Paso 3 — filter() y map()</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Verificación</div>
+    <a class="nav-item" href="#s5-paso4"><span class="nav-dot"></span>Paso 4 — Probar y depurar</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Entrega</div>
+    <a class="nav-item" href="#s5-paso5"><span class="nav-dot"></span>Paso 5 — GitHub y colaborador</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Referencia</div>
+    <a class="nav-item" href="#s5-resultado"><span class="nav-dot"></span>Resultado esperado</a>
+    <a class="nav-item" href="#s5-siguiente"><span class="nav-dot"></span>Antes de la próxima sesión</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Cierre</div>
+    <a class="nav-item" href="#s5-checklist"><span class="nav-dot"></span>Checklist final</a>
+  </div>
+  <div class="sidebar-footer">
+    <a href="../../explorar.html" class="sidebar-hub-link">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      Volver al Hub
+    </a>
+  </div>
+</div>
+
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+<button class="floating-sidebar-toggle" id="floating-toggle" onclick="toggleSidebar()" title="Mostrar menú lateral" aria-label="Mostrar menú lateral">
+  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m11 10 2 2-2 2"/></svg>
+  <span>Menú</span>
+</button>
+
+<main class="main">
+
+  <div class="page-header">
+    <div class="page-tag">Sesión 5 · Fase React y Tailwind · Descolarizada</div>
+    <h1 class="page-title">useState: el catálogo aprende a responder</h1>
+    <p class="page-subtitle">SENA ADSO · Ficha 3293992 · Diciembre 2026</p>
+    <div class="page-warning"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Sigue cada paso en orden. No avances al siguiente hasta que el anterior funcione y hayas marcado el check.</div>
+    <div class="page-warning rojo" style="margin-top:12px;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg> Sesión descolarizada: sin encuentro presencial el lunes 7 de diciembre. Fecha límite: <strong>miércoles 9 de diciembre, 10:30 p.m.</strong> El Paso 5 (GitHub y colaborador) es obligatorio para que la entrega quede completa.</div>
+  </div>
+
+  <div class="intro-card" style="margin-bottom:24px;">
+    <div class="intro-tag">¿Qué construimos hoy?</div>
+    <div class="intro-title">Contador.jsx + buscador controlado + catálogo filtrado</div>
+    <p class="intro-sub">Primero se practica <code>useState</code> en un componente aislado (<code>Contador.jsx</code>), sin riesgo de romper nada real. Después se aplica el mismo patrón a un buscador de verdad: un <code>&lt;input&gt;</code> controlado por estado que filtra el catálogo de <code>App.jsx</code> en vivo.</p>
+    <div class="intro-grid">
+      <div class="intro-item"><div class="intro-item-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></svg></div><div class="intro-item-label">Paso 1</div><div class="intro-item-desc">Contador.jsx — useState aislado, botones + y −</div></div>
+      <div class="intro-item"><div class="intro-item-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="M6 12h.01"/><path d="M10 12h4"/></svg></div><div class="intro-item-label">Paso 2</div><div class="intro-item-desc">Input controlado en App.jsx — value + onChange</div></div>
+      <div class="intro-item"><div class="intro-item-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div><div class="intro-item-label">Paso 3</div><div class="intro-item-desc">.filter() antes de .map() — catálogo que responde</div></div>
+    </div>
+  </div>
+
+  <div class="intro-card">
+    <div class="intro-tag">Lo que revisa el instructor</div>
+    <div class="intro-title">Criterios de evaluación de hoy</div>
+    <p class="intro-sub">Esta práctica no tiene un instrumento formal: los criterios son los de la apertura, más la entrega por repositorio al ser una sesión descolarizada.</p>
+    <div class="table-wrap" style="margin-bottom:0;">
+      <table>
+        <thead><tr><th>Criterio</th><th>Cómo lo demuestras</th><th>Error frecuente</th><th>Paso</th></tr></thead>
+        <tbody>
+          <tr><td>src/Contador.jsx con useState funcionando</td><td><code>const [cuenta, setCuenta] = useState(0)</code>, botones + y − que llaman <code>setCuenta</code>, visible en <code>&lt;Contador /&gt;</code> dentro de App.jsx</td><td>Reasignar <code>cuenta</code> directamente en vez de usar <code>setCuenta</code></td><td>1</td></tr>
+          <tr><td>App.jsx tiene un input controlado por useState</td><td><code>const [busqueda, setBusqueda] = useState("")</code> y un <code>&lt;input value={'{'}busqueda{'}'} onChange={'{...}'} /&gt;</code></td><td>Olvidar <code>value={'{'}busqueda{'}'}</code>: el input deja de estar controlado</td><td>2</td></tr>
+          <tr><td>El catálogo se filtra en vivo con .filter() + .map()</td><td><code>productos.filter((p) =&gt; p.nombre.toLowerCase().includes(busqueda.toLowerCase())).map(...)</code> dentro del <code>&lt;section&gt;</code></td><td>Olvidar <code>.toLowerCase()</code> en alguno de los dos lados</td><td>3</td></tr>
+          <tr><td>Buscar algo inexistente deja el catálogo vacío, sin errores</td><td>Escribir "xyz" no rompe nada: simplemente no hay tarjetas</td><td>Confundir <code>.filter()</code> con <code>.find()</code></td><td>3 y 4</td></tr>
+          <tr><td>Sin errores en consola ni en la terminal de Vite</td><td>F12 → Console limpia; terminal de <code>npm run dev</code> sin mensajes rojos</td><td>Dejar <code>onClick={'{sumar()}'}</code> con paréntesis de más</td><td>4</td></tr>
+          <tr><td>Repositorio en GitHub actualizado y colaborador agregado</td><td><code>git push</code> con el avance de hoy; <strong>Jtrujillosena</strong> en Settings → Collaborators</td><td>Subir sin revisar <code>.env</code> o <code>node_modules</code> con <code>git status</code></td><td>5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════ PASO 0 ════ -->
+  <section class="section" id="s5-paso0" data-step="s5-paso0">
+    <div class="section-header">
+      <span class="step-badge green">Paso 0 · Antes de empezar</span>
+      <h2 class="section-title">Confirmar que el proyecto corre</h2>
+      <span class="step-time"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> 5 min</span>
+    </div>
+    <p style="color:var(--txt-dim);font-size:14px;margin-bottom:20px;">Hoy no se instala nada: <code>useState</code> ya viene incluido en React desde que lo instalaste en la Sesión 1. Solo hace falta el servidor de desarrollo encendido y el catálogo de la Sesión 4 funcionando.</p>
+
+    <div class="step-list">
+      <div class="step-item"><div class="step-num">1</div><div class="step-body">
+        <p>Abre la carpeta <code>frontend-react</code> en VS Code y, en la terminal integrada (<code>Ctrl + ñ</code> o menú <strong>Terminal → New Terminal</strong>), ejecuta:</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">terminal — dentro de frontend-react/</span><span class="code-tag blue">ejecutar</span></div><pre>npm run dev</pre></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Parte</th><th>Qué hace</th></tr></thead>
+            <tbody>
+              <tr><td>npm</td><td>El gestor de paquetes de Node.js — es quien ejecuta los scripts del proyecto</td></tr>
+              <tr><td>run</td><td>"Ejecuta un script" que está definido en <code>package.json</code>, en la sección <code>"scripts"</code></td></tr>
+              <tr><td>dev</td><td>El nombre del script: en tu <code>package.json</code> dice <code>"dev": "vite"</code>, o sea, arranca el servidor de Vite con recarga en vivo</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout ok"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Cómo verificar:</strong> la terminal muestra <code>Local: http://localhost:5173/</code>. Ábrelo en el navegador: debes ver el navbar, el catálogo con las 4 tarjetas (Mouse, Teclado, Monitor y Audífonos) y el footer, igual que al terminar la Sesión 4.</span></div>
+      </div></div>
+      <div class="step-item"><div class="step-num">2</div><div class="step-body">
+        <p>En el explorador de VS Code, revisa que dentro de <code>frontend-react/src/</code> existan <code>Navbar.jsx</code>, <code>ProductCard.jsx</code> y el array <code>productos</code> en <code>App.jsx</code>, con <code>productos.map()</code> generando las tarjetas.</p>
+        <div class="callout info"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span>Si todavía no tienes <code>ProductCard.jsx</code> ni el array <code>productos</code>, termina primero la guía 02 de la Sesión 4: hoy se construye sobre ese catálogo.</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ════ PASO 1 ════ -->
+  <section class="section" id="s5-paso1" data-step="s5-paso1">
+    <div class="section-header">
+      <span class="step-badge yellow">Paso 1 · Mecánica</span>
+      <h2 class="section-title">Crear src/Contador.jsx</h2>
+      <span class="step-time"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> 25 min</span>
+    </div>
+    <p style="color:var(--txt-dim);font-size:14px;margin-bottom:20px;">Antes de tocar el catálogo real, se practica <code>useState</code> en un componente nuevo y aislado — así cualquier error se queda contenido ahí, sin afectar el proyecto.</p>
+
+    <div class="step-list">
+      <div class="step-item"><div class="step-num">1</div><div class="step-body">
+        <p>En el explorador de VS Code, clic derecho sobre <code>frontend-react/src/</code> → <strong>New File</strong>, y nómbralo <code>Contador.jsx</code> (al lado de <code>App.jsx</code>, <code>Navbar.jsx</code> y <code>ProductCard.jsx</code>).</p>
+      </div></div>
+
+      <div class="step-item"><div class="step-num">2</div><div class="step-body">
+        <p>Escribe el componente completo:</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">frontend-react/src/Contador.jsx</span><span class="code-tag green">contenido completo</span></div><pre><span class="k">import</span> { useState } <span class="k">from</span> <span class="s">'react'</span>
+
+<span class="k">function</span> <span class="f">Contador</span>() {
+  <span class="k">const</span> [cuenta, setCuenta] = useState(<span class="y">0</span>)
+
+  <span class="k">return</span> (
+    &lt;<span class="f">div</span> <span class="n">className</span>=<span class="s">"flex flex-col items-center gap-3 p-6 bg-white rounded-xl shadow-md"</span>&gt;
+      &lt;<span class="f">p</span> <span class="n">className</span>=<span class="s">"text-4xl font-extrabold text-verde"</span>&gt;{cuenta}&lt;/<span class="f">p</span>&gt;
+      &lt;<span class="f">div</span> <span class="n">className</span>=<span class="s">"flex gap-3"</span>&gt;
+        &lt;<span class="f">button</span>
+          <span class="n">onClick</span>=<span class="s">{() =&gt; setCuenta(cuenta - 1)}</span>
+          <span class="n">className</span>=<span class="s">"w-10 h-10 bg-slate-200 rounded-lg font-bold text-xl"</span>
+        &gt;
+          −
+        &lt;/<span class="f">button</span>&gt;
+        &lt;<span class="f">button</span>
+          <span class="n">onClick</span>=<span class="s">{() =&gt; setCuenta(cuenta + 1)}</span>
+          <span class="n">className</span>=<span class="s">"w-10 h-10 bg-verde text-white rounded-lg font-bold text-xl"</span>
+        &gt;
+          +
+        &lt;/<span class="f">button</span>&gt;
+      &lt;/<span class="f">div</span>&gt;
+    &lt;/<span class="f">div</span>&gt;
+  )
+}
+
+<span class="k">export default</span> Contador</pre></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Parte</th><th>Qué hace</th></tr></thead>
+            <tbody>
+              <tr><td>import { useState } from 'react'</td><td>Trae el Hook — obligatorio en todo archivo que lo use</td></tr>
+              <tr><td>useState(0)</td><td>Crea la caja de estado, con valor inicial 0</td></tr>
+              <tr><td>{cuenta}</td><td>Muestra el valor actual en pantalla</td></tr>
+              <tr><td>onClick={'{() => setCuenta(cuenta + 1)}'}</td><td>Al hacer clic en "+", suma 1 al valor guardado</td></tr>
+              <tr><td>onClick={'{() => setCuenta(cuenta - 1)}'}</td><td>Al hacer clic en "−", resta 1 — sin límite todavía, puede bajar a negativos</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>Formatea el archivo con <code>Shift + Alt + F</code> si la indentación queda desordenada al pegar.</span></div>
+      </div></div>
+
+      <div class="step-item"><div class="step-num">3</div><div class="step-body">
+        <p>En <code>App.jsx</code>, importa <code>Contador</code> y úsalo temporalmente dentro del <code>&lt;main&gt;</code>, justo después de <code>&lt;Navbar /&gt;</code> — es solo para probarlo, se quita en los ejercicios opcionales:</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">frontend-react/src/App.jsx</span><span class="code-tag green">agregar temporalmente</span></div><pre><span class="k">import</span> Contador <span class="k">from</span> <span class="s">'./Contador.jsx'</span>  <span class="c">// agregar junto a los otros imports</span>
+
+<span class="c">// ...dentro del return, justo después de &lt;Navbar /&gt;:</span>
+<span class="edit">&lt;Contador /&gt;</span></pre></div>
+
+        <div class="callout ok"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Cómo verificar:</strong> en <code>localhost:5173</code>, debajo del navbar aparece una tarjeta con el número 0 y dos botones. Hacer clic en "+" suma, hacer clic en "−" resta — el número cambia en pantalla en tiempo real.</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ════ PASO 2 ════ -->
+  <section class="section" id="s5-paso2" data-step="s5-paso2">
+    <div class="section-header">
+      <span class="step-badge">Paso 2 · Input</span>
+      <h2 class="section-title">Agregar el buscador controlado</h2>
+      <span class="step-time"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> 25 min</span>
+    </div>
+    <p style="color:var(--txt-dim);font-size:14px;margin-bottom:20px;">Ahora el mismo patrón de <code>useState</code> se aplica directo en <code>App.jsx</code>, para un input de búsqueda real sobre el catálogo.</p>
+
+    <div class="step-list">
+      <div class="step-item"><div class="step-num">1</div><div class="step-body">
+        <p>En <code>App.jsx</code>, agrega el import de <code>useState</code> y declara el estado del buscador, <strong>dentro</strong> de <code>function App()</code>, antes del <code>return</code>:</p>
+        <div class="callout info"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span>El import de <code>Contador</code> del Paso 1 todavía sigue en tu archivo — eso es correcto, se retira recién en los ejercicios opcionales. Por eso aparece abajo en el código de referencia.</span></div>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">frontend-react/src/App.jsx</span><span class="code-tag green">agregar</span></div><pre><span class="edit"><span class="k">import</span> { useState } <span class="k">from</span> <span class="s">'react'</span></span>
+<span class="k">import</span> Navbar <span class="k">from</span> <span class="s">'./Navbar.jsx'</span>
+<span class="k">import</span> ProductCard <span class="k">from</span> <span class="s">'./ProductCard.jsx'</span>
+<span class="k">import</span> Contador <span class="k">from</span> <span class="s">'./Contador.jsx'</span> <span class="c">// todavía sigue aquí, del Paso 1</span>
+
+<span class="c">// ...const productos = [ ... ] sigue igual, fuera de function App()...</span>
+
+<span class="k">function</span> <span class="f">App</span>() {
+  <span class="edit"><span class="k">const</span> [busqueda, setBusqueda] = useState(<span class="s">""</span>)</span>
+
+  <span class="k">return</span> (
+    ...</pre></div>
+      </div></div>
+
+      <div class="step-item"><div class="step-num">2</div><div class="step-body">
+        <p>Dentro del <code>&lt;main&gt;</code>, justo después de <code>&lt;Navbar /&gt;</code> (y de <code>&lt;Contador /&gt;</code> si sigue ahí), agrega el input, antes del <code>&lt;section&gt;</code> del catálogo:</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">frontend-react/src/App.jsx</span><span class="code-tag green">agregar</span></div><pre>&lt;<span class="f">input</span>
+  <span class="n">type</span>=<span class="s">"text"</span>
+  <span class="n">placeholder</span>=<span class="s">"Buscar producto..."</span>
+  <span class="n">value</span>=<span class="s">{busqueda}</span>
+  <span class="n">onChange</span>=<span class="s">{(e) =&gt; setBusqueda(e.target.value)}</span>
+  <span class="n">className</span>=<span class="s">"w-full max-w-md px-4 py-2 border-2 border-slate-200 rounded-lg"</span>
+/&gt;</pre></div>
+
+        <p style="color:var(--txt-dim);font-size:14px;margin:14px 0 6px;"><code>App.jsx</code> completo debe quedar así en esta parte:</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">frontend-react/src/App.jsx</span><span class="code-tag blue">cómo queda</span></div><pre><span class="k">function</span> <span class="f">App</span>() {
+  <span class="k">const</span> [busqueda, setBusqueda] = useState(<span class="s">""</span>)
+
+  <span class="k">return</span> (
+    &lt;<span class="f">main</span> <span class="n">className</span>=<span class="s">"max-w-6xl mx-auto px-6 py-10 flex flex-col gap-10"</span>&gt;
+      &lt;<span class="f">Navbar</span> /&gt;
+      &lt;<span class="f">Contador</span> /&gt;
+      <span class="edit">&lt;<span class="f">input</span>
+        <span class="n">type</span>=<span class="s">"text"</span>
+        <span class="n">placeholder</span>=<span class="s">"Buscar producto..."</span>
+        <span class="n">value</span>=<span class="s">{busqueda}</span>
+        <span class="n">onChange</span>=<span class="s">{(e) =&gt; setBusqueda(e.target.value)}</span>
+        <span class="n">className</span>=<span class="s">"w-full max-w-md px-4 py-2 border-2 border-slate-200 rounded-lg"</span>
+      /&gt;</span>
+      &lt;<span class="f">section</span> <span class="n">className</span>=<span class="s">"grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6"</span>&gt;
+        <span class="c">{/* productos.map() — sin cambios por ahora */}</span>
+      &lt;/<span class="f">section</span>&gt;
+
+      &lt;<span class="f">footer</span> ...&gt;...&lt;/<span class="f">footer</span>&gt;  <span class="c">{/* o &lt;Footer /&gt;: sin cambios */}</span>
+    &lt;/<span class="f">main</span>&gt;
+  );
+}</pre></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Parte</th><th>Qué hace</th></tr></thead>
+            <tbody>
+              <tr><td>value={'{'}busqueda{'}'}</td><td>El input siempre muestra exactamente lo que hay guardado en el estado</td></tr>
+              <tr><td>onChange={'{(e) => ...}'}</td><td>Se ejecuta con cada tecla que el usuario escribe</td></tr>
+              <tr><td>e.target.value</td><td>El texto que quedó en el input justo después de esa tecla</td></tr>
+              <tr><td>setBusqueda(...)</td><td>Guarda ese texto en el estado — React vuelve a dibujar con el valor actualizado</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout ok"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Cómo verificar:</strong> al escribir en el input, el texto aparece normalmente — todavía no filtra nada (eso es el Paso 3), pero no debe haber errores en consola.</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ════ PASO 3 ════ -->
+  <section class="section" id="s5-paso3" data-step="s5-paso3">
+    <div class="section-header">
+      <span class="step-badge extra">Paso 3 · Filtrado</span>
+      <h2 class="section-title">Filtrar el catálogo con filter() y map()</h2>
+      <span class="step-time"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> 25 min</span>
+    </div>
+    <p style="color:var(--txt-dim);font-size:14px;margin-bottom:20px;">Último paso: usar <code>busqueda</code> para decidir, antes del <code>productos.map(...)</code> de la Sesión 4, cuáles productos se dibujan.</p>
+
+    <div class="step-list">
+      <div class="step-item"><div class="step-num">1</div><div class="step-body">
+        <p>Localiza, dentro del <code>&lt;section className="grid ...">&gt;</code> del catálogo, el <code>productos.map(...)</code> de la Sesión 4 — en tu proyecto se ve así:</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">frontend-react/src/App.jsx</span><span class="code-tag yellow">antes</span></div><pre>{productos.<span class="f">map</span>((p) =&gt; (
+  &lt;<span class="f">ProductCard</span>
+    <span class="n">key</span>=<span class="s">{p.nombre}</span>
+    <span class="n">nombre</span>=<span class="s">{p.nombre}</span>
+    <span class="n">descripcion</span>=<span class="s">{p.descripcion}</span>
+    <span class="n">precio</span>=<span class="s">{p.precio}</span>
+    <span class="n">imagen</span>=<span class="s">{p.imagen}</span>
+  /&gt;
+))}</pre></div>
+        <p style="color:var(--txt-dim);font-size:14px;margin:14px 0 6px;">Agrega <code>.filter(...)</code> justo antes del <code>.map(...)</code> — el resto de las props no cambia:</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">frontend-react/src/App.jsx</span><span class="code-tag green">después</span></div><pre>{productos
+  <span class="edit">.filter((p) =&gt; p.nombre.toLowerCase().includes(busqueda.toLowerCase()))</span>
+  .<span class="f">map</span>((p) =&gt; (
+    &lt;<span class="f">ProductCard</span>
+      <span class="n">key</span>=<span class="s">{p.nombre}</span>
+      <span class="n">nombre</span>=<span class="s">{p.nombre}</span>
+      <span class="n">descripcion</span>=<span class="s">{p.descripcion}</span>
+      <span class="n">precio</span>=<span class="s">{p.precio}</span>
+      <span class="n">imagen</span>=<span class="s">{p.imagen}</span>
+    /&gt;
+  ))}</pre></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Parte</th><th>Qué hace</th></tr></thead>
+            <tbody>
+              <tr><td>.filter((p) =&gt; ...)</td><td>Por cada producto, se queda solo si la condición es verdadera</td></tr>
+              <tr><td>p.nombre.toLowerCase()</td><td>El nombre del producto, convertido a minúsculas</td></tr>
+              <tr><td>.includes(busqueda.toLowerCase())</td><td>Verdadero si el nombre contiene lo que se escribió, también en minúsculas</td></tr>
+              <tr><td>.filter(...).map(...)</td><td>Encadenados: primero se reduce la lista, después se convierte en tarjetas</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout info"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span>Si prefieres escribirlo en dos pasos en vez de encadenado, también es válido: <code>const visibles = productos.filter(...)</code> arriba, y luego <code>visibles.map(...)</code> en el JSX — el resultado es el mismo.</span></div>
+        <div class="callout ok"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Cómo verificar:</strong> al escribir "mouse" en el input, solo queda visible la tarjeta del Mouse Inalámbrico. Al borrar el texto, las 4 tarjetas vuelven a aparecer.</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ════ PASO 4 ════ -->
+  <section class="section" id="s5-paso4" data-step="s5-paso4">
+    <div class="section-header">
+      <span class="step-badge teal">Paso 4 · Verificación</span>
+      <h2 class="section-title">Confirmar que todo funciona</h2>
+      <span class="step-time"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> 15 min</span>
+    </div>
+    <p style="color:var(--txt-dim);font-size:14px;margin-bottom:20px;"><code>&lt;Contador /&gt;</code> se queda por ahora en <code>App.jsx</code>, visible encima del catálogo — sigue siendo útil como ejemplo en pantalla. Este paso es solo de verificación.</p>
+
+    <div class="step-list">
+      <div class="step-item"><div class="step-num">1</div><div class="step-body">
+        <p>Abre <code>localhost:5173</code> y prueba el flujo completo: escribe "teclado" — debe quedar solo esa tarjeta. Escribe algo que no existe (ej. "xyz") — el catálogo debe quedar completamente vacío, sin errores. Borra todo el texto — las 4 tarjetas deben volver.</p>
+      </div></div>
+
+      <div class="step-item"><div class="step-num">2</div><div class="step-body">
+        <p>Revisa la consola del navegador (<code>F12</code> → pestaña <strong>Console</strong>) y la terminal de Vite — ninguna debe mostrar errores rojos. Si aparece algo, búscalo en esta tabla:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mensaje (o síntoma)</th><th>Causa probable</th><th>Cómo se arregla</th></tr></thead>
+            <tbody>
+              <tr><td>El input no filtra nada al escribir</td><td>Falta <code>onChange</code>, o quedó sin la llamada a <code>setBusqueda</code></td><td>Revisa <code>onChange={'{(e) => setBusqueda(e.target.value)}'}</code></td></tr>
+              <tr><td>busqueda is not defined</td><td>El <code>useState</code> quedó fuera de <code>function App()</code>, o con otro nombre</td><td>Debe estar dentro de la función, como <code>const [busqueda, setBusqueda] = useState("")</code></td></tr>
+              <tr><td>No aparece ninguna tarjeta al cargar la página</td><td>El valor inicial de <code>busqueda</code> no es texto vacío <code>""</code></td><td>Usa <code>useState("")</code>, no <code>useState()</code> sin argumento</td></tr>
+              <tr><td>El botón "+" suma de inmediato al cargar la página</td><td>Se escribió <code>onClick={'{sumar()}'}</code> con paréntesis, ejecutando la función al renderizar</td><td>Usa <code>onClick={'{() => setCuenta(cuenta + 1)}'}</code>, sin ejecutar nada fuera del clic</td></tr>
+              <tr><td>Buscar en mayúsculas no encuentra nada</td><td>Falta <code>.toLowerCase()</code> en uno de los dos lados de <code>.includes()</code></td><td>Conviértelos ambos: <code>p.nombre.toLowerCase().includes(busqueda.toLowerCase())</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout ok"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Cómo verificar:</strong> el buscador filtra en vivo, sin recargar la página, y el catálogo vacío (al buscar algo que no existe) no rompe nada — solo no muestra tarjetas.</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ════ PASO 5 ════ -->
+  <section class="section" id="s5-paso5" data-step="s5-paso5">
+    <div class="section-header">
+      <span class="step-badge yellow">Paso 5 · Git</span>
+      <h2 class="section-title">Publicar en GitHub y compartir con el instructor</h2>
+      <span class="step-time"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> 15 min</span>
+    </div>
+    <p style="color:var(--txt-dim);font-size:14px;margin-bottom:20px;">Al ser una sesión <strong>descolarizada</strong>, el repositorio de GitHub es el mecanismo de verificación de la entrega. Haces un <strong>commit</strong> (una foto de tu proyecto en este momento), lo subes a GitHub y agregas al instructor (<strong>Jtrujillosena</strong>) como colaborador, si todavía no lo hiciste en la Guía 04 de la Sesión 3.</p>
+
+    <div class="step-list">
+      <div class="step-item"><div class="step-num">1</div><div class="step-body">
+        <p>Abre una terminal en la carpeta de tu proyecto de React (la que abriste en VS Code) y mira si ya está conectada a un repositorio de GitHub:</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">terminal — en la carpeta del proyecto</span></div><pre>git remote -v</pre></div>
+        <div class="table-wrap"><table><thead><tr><th>Qué ves</th><th>Qué significa</th><th>Qué haces</th></tr></thead><tbody><tr><td>Dos líneas con origin y una dirección https://github.com/...</td><td>Ya está conectada a tu repositorio</td><td>Sigue al punto 2</td></tr><tr><td>No sale nada</td><td>Todavía no está conectada a GitHub</td><td>Haz lo de abajo y después sigue al punto 2</td></tr></tbody></table></div>
+        <p><strong>Solo si no salió nada:</strong> crea primero un repositorio nuevo en GitHub (botón verde <strong>New</strong>), y luego ejecuta, una línea a la vez (cambia la dirección por la de <strong>tu</strong> repositorio):</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">terminal — solo la primera vez</span></div><pre>git init
+git remote add origin https://github.com/TU-USUARIO/techstore-fase5.git
+git branch -M main</pre></div>
+        <div class="callout ok"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Cómo verificar:</strong> <code>git remote -v</code> muestra tu dirección de GitHub en dos líneas.</span></div>
+      </div></div>
+
+      <div class="step-item"><div class="step-num">2</div><div class="step-body">
+        <p><strong>Antes de subir nada, revisa qué vas a subir.</strong> Hay archivos que jamás deben llegar a GitHub, como el <code>.env</code> (tiene las claves de tu base de datos) y la carpeta <code>node_modules</code>:</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">terminal — en la carpeta del proyecto</span></div><pre>git status</pre></div>
+        <div class="callout ok"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Cómo verificar:</strong> en la lista aparecen tus archivos de código (el avance de hoy) y <strong>no aparece</strong> ningún <code>.env</code> ni <code>node_modules</code>.</span></div>
+        <div class="callout warn"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>Si ves <code>.env</code> o <code>node_modules</code> en la lista, <strong>no sigas</strong>. Significa que falta el archivo <code>.gitignore</code> o que está mal escrito. Avisa al instructor antes de hacer <code>git add</code>: una clave subida a GitHub hay que cambiarla, aunque la borres después.</span></div>
+      </div></div>
+
+      <div class="step-item"><div class="step-num">3</div><div class="step-body">
+        <p>Guarda el avance de hoy y súbelo. Los tres comandos, una línea a la vez:</p>
+        <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">terminal — en la carpeta del proyecto</span></div><pre>git add .
+git commit -m "S5: useState y eventos"
+git push</pre></div>
+        <div class="table-wrap"><table><thead><tr><th>Comando</th><th>Qué hace</th></tr></thead><tbody><tr><td>git add .</td><td>Marca <strong>todos</strong> los cambios para la foto (el punto significa "todo lo de esta carpeta")</td></tr><tr><td>git commit -m "..."</td><td>Toma la foto y le pone un mensaje que dice qué hiciste hoy. Escríbelo corto y claro</td></tr><tr><td>git push</td><td>Sube la foto a GitHub. La primera vez en un repositorio nuevo, si Git dice que no hay rama de destino, usa <code>git push -u origin main</code></td></tr></tbody></table></div>
+        <div class="callout ok"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Cómo verificar:</strong> <code>git status</code> dice <code>nothing to commit, working tree clean</code>. Y al abrir tu repositorio en GitHub aparece tu commit de hoy arriba, con el mensaje que escribiste.</span></div>
+      </div></div>
+
+      <div class="step-item"><div class="step-num">4</div><div class="step-body">
+        <p><strong>Comparte el proyecto con el instructor.</strong> Si ya lo hiciste en la Guía 04 de la Sesión 3, solo comprueba que <strong>Jtrujillosena</strong> sigue en la lista de <strong>Collaborators</strong>. Si no, hazlo ahora. Su cuenta de GitHub es <strong>Jtrujillosena</strong> (<code>https://github.com/Jtrujillosena</code>). En tu repositorio de GitHub:</p>
+        <div class="table-wrap"><table><thead><tr><th>Paso</th><th>Dónde</th></tr></thead><tbody><tr><td>1</td><td>Entra a tu repositorio y abre <strong>Settings</strong> (la última pestaña de arriba, con un engranaje)</td></tr><tr><td>2</td><td>En el menú de la izquierda elige <strong>Collaborators</strong>. GitHub puede pedirte tu contraseña para confirmar</td></tr><tr><td>3</td><td>Pulsa el botón verde <strong>Add people</strong> y escribe <code>Jtrujillosena</code></td></tr><tr><td>4</td><td>Elige su cuenta en la lista y pulsa <strong>Add Jtrujillosena to this repository</strong></td></tr></tbody></table></div>
+        <div class="callout ok"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Cómo verificar:</strong> en <strong>Collaborators</strong> aparece <strong>Jtrujillosena</strong> con el aviso "Pending invitation" (invitación pendiente). Cuando el instructor la acepte, queda como colaborador. Esto se hace <strong>una sola vez</strong> por proyecto.</span></div>
+        <div class="callout info"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span><span>Si tu repositorio fuera público, el instructor podría verlo igual, pero se pide <strong>privado y compartido como colaborador</strong>: así queda registro de quién entregó y nadie más ve tu código. El <code>.env</code> nunca debe estar en el repositorio.</span></div>
+        <div class="callout warn"><span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span>Esta sesión es descolarizada: sin el repositorio actualizado y compartido con <strong>Jtrujillosena</strong>, el avance que solo quede en tu computador no se considera entregado.</span></div>
+      </div></div>
+    </div>
+
+    <div class="callout teal" style="margin-top:24px;">
+      <span class="callout-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span>
+      <span><strong>Próxima sesión:</strong> useEffect y fetch a la API real — el array <code>productos</code> escrito a mano desaparece, y el catálogo se conecta a <code>GET /api/productos</code> del backend de verdad.</span>
+    </div>
+  </section>
+
+  <!-- ════ RESULTADO ESPERADO ════ -->
+  <section class="section" id="s5-resultado">
+    <div class="section-header">
+      <span class="step-badge extra">Referencia</span>
+      <h2 class="section-title">Resultado esperado</h2>
+    </div>
+    <p style="color:var(--txt-dim);font-size:14px;margin-bottom:20px;">Así queda la carpeta <code>src/</code> al terminar la guía. Es una referencia para comparar: cada aprendiz trabaja sobre su propio proyecto, con sus propios textos.</p>
+    <div class="code-wrap"><div class="code-header"><div class="code-dots"><span class="code-dot r"></span><span class="code-dot y"></span><span class="code-dot g"></span></div><span class="code-filename">frontend-react/src/</span><span class="code-tag purple">estructura</span></div><pre>src/
+├── assets/
+├── App.css          <span class="c">(huérfano, viene de la plantilla de Vite)</span>
+├── App.jsx          <span class="c">useState(busqueda) + input controlado + filter().map()</span>
+├── <span class="edit">Contador.jsx</span>  <span class="c">NUEVO — function Contador() con useState(cuenta)</span>
+├── Footer.jsx       <span class="c">(si hiciste los ejercicios de la Sesión 3)</span>
+├── index.css        <span class="c">@import "tailwindcss" + @theme</span>
+├── main.jsx         <span class="c">importa App y lo usa como &lt;App /&gt;</span>
+├── Navbar.jsx       <span class="c">sin cambios</span>
+└── ProductCard.jsx  <span class="c">de la Sesión 4, sin cambios</span></pre></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Archivo</th><th>Qué contiene al terminar</th><th>¿Cambió hoy?</th></tr></thead>
+        <tbody>
+          <tr><td>Contador.jsx</td><td>La función <code>Contador()</code> con <code>useState(0)</code> y dos botones que llaman <code>setCuenta</code></td><td>Nuevo</td></tr>
+          <tr><td>App.jsx</td><td><code>useState("")</code> para <code>busqueda</code>, un <code>&lt;input&gt;</code> controlado y <code>productos.filter(...).map(...)</code> dentro del <code>&lt;section&gt;</code></td><td>Sí: import y uso de <code>Contador</code>, estado del buscador, input y <code>.filter()</code> nuevos</td></tr>
+          <tr><td>ProductCard.jsx / Navbar.jsx / Footer.jsx</td><td>Los componentes de las Sesiones 3 y 4</td><td>No</td></tr>
+          <tr><td>main.jsx / index.css</td><td><code>&lt;App /&gt;</code> y la configuración de Tailwind</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ════ ANTES DE LA SIGUIENTE SESIÓN ════ -->
+  <section class="section" id="s5-siguiente">
+    <div class="section-header">
+      <span class="step-badge teal">Próximo paso</span>
+      <h2 class="section-title">Antes de la próxima sesión</h2>
+    </div>
+    <div class="step-list">
+      <div class="step-item"><div class="step-num">1</div><div class="step-body"><p>Si te sobra tiempo, haz los <strong>Ejercicios de práctica 03</strong>: agregar el límite que faltaba al contador, un contador de resultados del buscador y un mensaje "sin resultados". Son opcionales.</p></div></div>
+      <div class="step-item"><div class="step-num">2</div><div class="step-body"><p>Confirma que tu repositorio de GitHub quedó actualizado y que <strong>Jtrujillosena</strong> aparece en Collaborators — es la entrega de esta sesión descolarizada.</p></div></div>
+      <div class="step-item"><div class="step-num">3</div><div class="step-body"><p>Piensa: hoy <code>productos</code> sigue siendo un array escrito a mano en <code>App.jsx</code>. ¿Cómo haría el catálogo para traer esos datos desde el backend real, en vez de tenerlos fijos en el código? Esa es la pregunta de la próxima sesión.</p></div></div>
+    </div>
+    <div class="compare2">
+      <div class="cbox mal">
+        <div class="t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg> Antes de hoy</div>
+        <div class="d">Catálogo fijo: siempre las mismas 4 tarjetas, sin importar qué haga el usuario en pantalla.</div>
+      </div>
+      <div class="cbox bien">
+        <div class="t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Después de hoy</div>
+        <div class="d"><code>useState</code> + <code>.filter()</code> deciden en vivo qué tarjetas se ven, según lo que el usuario escriba.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════ CHECKLIST ════ -->
+  <section class="section" id="s5-checklist" data-step="s5-checklist">
+    <div class="section-header">
+      <span class="step-badge green">Cierre</span>
+      <h2 class="section-title">Checklist final de la sesión</h2>
+    </div>
+    <ul class="checklist" id="checklist-ul">
+      <li data-check="s5chk1"><span class="check-box"></span><span><strong>src/Contador.jsx</strong> creado, con useState funcionando (botones + y −)</span></li>
+      <li data-check="s5chk2"><span class="check-box"></span><span>App.jsx tiene un &lt;input&gt; controlado por useState, con value y onChange</span></li>
+      <li data-check="s5chk3"><span class="check-box"></span><span>El catálogo se filtra en vivo con .filter() + .map() según lo que se escriba</span></li>
+      <li data-check="s5chk4"><span class="check-box"></span><span>Buscar un nombre que no existe deja el catálogo vacío, sin errores</span></li>
+      <li data-check="s5chk5"><span class="check-box"></span><span>Catálogo probado por completo sin errores en consola ni en la terminal de Vite</span></li>
+      <li data-check="s5chk6"><span class="check-box"></span><span><strong>Repositorio en GitHub</strong> actualizado con el código de hoy (sin .env ni node_modules)</span></li>
+      <li data-check="s5chk7"><span class="check-box"></span><span><strong>Jtrujillosena</strong> agregado como colaborador en Settings → Collaborators</span></li>
+    </ul>
+  </section>
+
+  <div class="submit-wrap">
+    <button class="submit-btn" id="btn-enviar">
+      <span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span><span>Enviar todo mi progreso</span>
+    </button>
+    <div class="submit-status" id="submit-status"></div>
+  </div>
+
+</main>
+
+<script>
+
+function toggleSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const main = document.querySelector('.main');
+  const toggleBtn = document.getElementById('floating-toggle');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  if (window.innerWidth <= 1024) {
+    const abierto = sidebar.classList.toggle('open');
+    backdrop.classList.toggle('active', abierto);
+  } else {
+    const colapsado = sidebar.classList.toggle('collapsed');
+    main.classList.toggle('expanded', colapsado);
+    toggleBtn.classList.toggle('visible', colapsado);
+  }
+}
+
+document.querySelectorAll('.sidebar .nav-item').forEach((link) => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth <= 1024) {
+      document.querySelector('.sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('active');
+    }
+  });
+});
+
+/* PENDIENTE DE APROBACIÓN: sin bloqueo de copiar/pegar todavía — se activa cuando el instructor confirme. */
+
+const STEPS = ['s5-paso0','s5-paso1','s5-paso2','s5-paso3','s5-paso4','s5-paso5','s5-checklist'];
+const KEY   = 's5-guia-progress';
+const CHECK_SVG = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+
+function getState() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } }
+function saveState(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} }
+
+function updateProgress() {
+  const state = getState();
+  const done  = STEPS.filter(s => state[s]).length;
+  const pct   = Math.round((done / STEPS.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-txt').textContent  = done + ' / ' + STEPS.length;
+}
+
+function renderButtons() {
+  const state = getState();
+  STEPS.forEach(id => {
+    const section = document.querySelector(`[data-step="${id}"]`);
+    if (!section || section.querySelector('.complete-btn')) return;
+    const btn = document.createElement('button');
+    btn.className = 'complete-btn' + (state[id] ? ' done' : '');
+    btn.dataset.step = id;
+    btn.innerHTML = `<span class="btn-icon">${state[id] ? '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>' : '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>'}</span>
+      <span class="btn-txt">${state[id] ? '¡Paso completado!' : 'Marcar como completado'}</span>
+      <span class="btn-badge">LISTO</span>`;
+    if (!state[id]) btn.addEventListener('click', () => completeStep(id, btn));
+    section.appendChild(btn);
+    const nav = document.querySelector(`.nav-item[href="#${id}"]`);
+    if (nav && state[id]) nav.classList.add('done');
+  });
+}
+
+function completeStep(id, btn) {
+  const state = getState(); state[id] = true; saveState(state);
+  btn.classList.add('done');
+  btn.querySelector('.btn-icon').innerHTML = '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+  btn.querySelector('.btn-txt').textContent  = '¡Paso completado!';
+  const nav = document.querySelector(`.nav-item[href="#${id}"]`);
+  if (nav) nav.classList.add('done');
+  updateProgress();
+  launchConfetti(STEPS.filter(s => state[s]).length === STEPS.length);
+}
+
+function launchConfetti(big) {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const colors = ['#3b82f6','#2dd4bf','#22c55e','#f59e0b','#a78bfa','#f87171'];
+  const count  = big ? 180 : 60;
+  const parts  = Array.from({length: count}, () => ({
+    x: canvas.width * (big ? Math.random() : .5 + (Math.random()-.5)*.4),
+    y: big ? -10 : canvas.height * .4,
+    r: Math.random() * 7 + 3, color: colors[Math.floor(Math.random() * colors.length)],
+    tilt: 0, tiltAngle: 0, tiltSpeed: Math.random()*.1+.05,
+    vx: Math.random()*4-2, vy: Math.random()*3+2
+  }));
+  let frame = 0; const total = big ? 160 : 80;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    parts.forEach(p => {
+      ctx.beginPath(); ctx.fillStyle = p.color;
+      ctx.ellipse(p.x, p.y, p.r, p.r*.4, p.tilt, 0, Math.PI*2); ctx.fill();
+      p.x += p.vx; p.y += p.vy; p.tiltAngle += p.tiltSpeed; p.tilt = Math.sin(p.tiltAngle)*12; p.vy += .08;
+    });
+    if (++frame < total) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+function getChecklistState() { try { return JSON.parse(localStorage.getItem('s5-guia-checklist') || '{}'); } catch { return {}; } }
+function saveChecklistState(s) { try { localStorage.setItem('s5-guia-checklist', JSON.stringify(s)); } catch {} }
+
+function renderChecklist() {
+  const state = getChecklistState();
+  document.querySelectorAll('#checklist-ul li').forEach(li => {
+    const id = li.dataset.check;
+    if (state[id]) { li.classList.add('marcado'); li.querySelector('.check-box').innerHTML = CHECK_SVG; }
+    li.addEventListener('click', () => {
+      const s = getChecklistState();
+      s[id] = !s[id];
+      saveChecklistState(s);
+      li.classList.toggle('marcado', s[id]);
+      li.querySelector('.check-box').innerHTML = s[id] ? CHECK_SVG : '';
+      const allChecked = Array.from(document.querySelectorAll('#checklist-ul li')).every(el => s[el.dataset.check]);
+      if (allChecked) launchConfetti(false);
+    });
+  });
+}
+
+const sections = document.querySelectorAll('.section');
+const navItems = document.querySelectorAll('.nav-item');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navItems.forEach(n => n.classList.remove('active'));
+      const a = document.querySelector(`.nav-item[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    }
+  });
+}, { threshold: 0.25 });
+sections.forEach(s => obs.observe(s));
+
+renderButtons();
+updateProgress();
+renderChecklist();
+
+/* ═══ Selector de aprendiz + envío a Google Sheets (Apps Script) ═══ */
+const URL_APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbzHCBDSjIhE5SwS0Uue_gQXZMM3GNwtUukK-3d1LiuGFhgtluVolOTZhVh9WwBZxX0/exec';
+const ARCHIVO_ACTUAL  = '02_GUIA_USESTATE_EVENTOS_S5';
+const APRENDIZ_KEY    = 'sena-aprendiz-nombre';
+
+const APRENDIZ_TRIGGER = document.getElementById('aprendiz-trigger');
+const APRENDIZ_PANEL   = document.getElementById('aprendiz-panel');
+const APRENDIZ_BUSCAR  = document.getElementById('aprendiz-search');
+const APRENDIZ_TEXTO   = document.getElementById('aprendiz-trigger-text');
+const APRENDIZ_ITEMS   = Array.from(document.querySelectorAll('#aprendiz-list li'));
+const APRENDIZ_VACIO   = document.getElementById('aprendiz-empty');
+const APRENDIZ_LISTA   = document.getElementById('aprendiz-list');
+const selectAprendiz = { value: '', classList: APRENDIZ_TRIGGER.classList,
+  scrollIntoView: (o) => APRENDIZ_TRIGGER.scrollIntoView(o) };
+
+function tituloAprendiz(n) {
+  return n.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+}
+function marcarAprendiz(nombre) {
+  selectAprendiz.value = nombre;
+  APRENDIZ_TEXTO.textContent = nombre ? tituloAprendiz(nombre) : 'Selecciona tu nombre';
+  APRENDIZ_TEXTO.classList.toggle('placeholder', !nombre);
+  APRENDIZ_ITEMS.forEach((li) => li.setAttribute('aria-selected', li.dataset.nombre === nombre ? 'true' : 'false'));
+}
+function posicionarAprendiz() {
+  const r = APRENDIZ_TRIGGER.getBoundingClientRect();
+  const ancho = Math.min(Math.max(r.width, 320), window.innerWidth - 16);
+  APRENDIZ_PANEL.style.width = ancho + 'px';
+  APRENDIZ_PANEL.style.left = Math.max(8, Math.min(r.left, window.innerWidth - ancho - 8)) + 'px';
+  APRENDIZ_PANEL.style.top = (r.bottom + 6) + 'px';
+  APRENDIZ_LISTA.style.maxHeight = Math.max(140, Math.min(260, window.innerHeight - r.bottom - 90)) + 'px';
+}
+function abrirAprendiz(abrir) {
+  APRENDIZ_PANEL.hidden = !abrir;
+  if (abrir) posicionarAprendiz();
+  APRENDIZ_TRIGGER.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  if (abrir) { APRENDIZ_BUSCAR.value = ''; filtrarAprendices(); APRENDIZ_BUSCAR.focus(); }
+}
+function filtrarAprendices() {
+  const q = APRENDIZ_BUSCAR.value.toLowerCase().trim();
+  let visibles = 0;
+  APRENDIZ_ITEMS.forEach((li) => {
+    const ok = !q || li.dataset.nombre.toLowerCase().includes(q);
+    li.hidden = !ok;
+    if (ok) visibles++;
+  });
+  APRENDIZ_VACIO.hidden = visibles > 0;
+}
+function elegirAprendiz(nombre) {
+  marcarAprendiz(nombre);
+  try { localStorage.setItem(APRENDIZ_KEY, nombre); } catch {}
+  selectAprendiz.classList.remove('falta');
+  abrirAprendiz(false);
+  APRENDIZ_TRIGGER.focus();
+}
+APRENDIZ_TRIGGER.addEventListener('click', () => abrirAprendiz(APRENDIZ_PANEL.hidden));
+APRENDIZ_BUSCAR.addEventListener('input', filtrarAprendices);
+APRENDIZ_BUSCAR.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { abrirAprendiz(false); APRENDIZ_TRIGGER.focus(); }
+  if (e.key === 'Enter') {
+    const primero = APRENDIZ_ITEMS.find((li) => !li.hidden);
+    if (primero) elegirAprendiz(primero.dataset.nombre);
+  }
+});
+APRENDIZ_ITEMS.forEach((li) => li.addEventListener('click', () => elegirAprendiz(li.dataset.nombre)));
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.aprendiz-wrap')) abrirAprendiz(false);
+});
+window.addEventListener('resize', () => { if (!APRENDIZ_PANEL.hidden) posicionarAprendiz(); });
+APRENDIZ_TRIGGER.closest('.sidebar').addEventListener('scroll', () => { if (!APRENDIZ_PANEL.hidden) abrirAprendiz(false); });
+let nombreGuardado = '';
+try { nombreGuardado = localStorage.getItem(APRENDIZ_KEY) || ''; } catch {}
+if (APRENDIZ_ITEMS.some((li) => li.dataset.nombre === nombreGuardado)) marcarAprendiz(nombreGuardado);
+
+const btnEnviar = document.getElementById('btn-enviar');
+const statusEl  = document.getElementById('submit-status');
+
+btnEnviar.addEventListener('click', async () => {
+  if (!URL_APPS_SCRIPT) {
+    statusEl.textContent = 'El envío de progreso aún no está activo. Tu avance queda guardado en este navegador.';
+    statusEl.className = 'submit-status err';
+    return;
+  }
+  const aprendiz = selectAprendiz.value;
+  if (!aprendiz) {
+    selectAprendiz.classList.add('falta');
+    statusEl.textContent = 'Selecciona tu nombre arriba antes de enviar.';
+    statusEl.className = 'submit-status err';
+    selectAprendiz.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const state = getState();
+  const pasosCompletados = STEPS.filter(s => state[s]);
+
+  btnEnviar.disabled = true;
+  statusEl.textContent = 'Enviando...';
+  statusEl.className = 'submit-status';
+
+  try {
+    await fetch(URL_APPS_SCRIPT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        tipo: 'progreso',
+        aprendiz: aprendiz,
+        archivo: ARCHIVO_ACTUAL,
+        completados: pasosCompletados.length,
+        total: STEPS.length,
+        pasos: pasosCompletados
+      })
+    });
+    statusEl.textContent = 'Progreso enviado — ' + pasosCompletados.length + '/' + STEPS.length + ' pasos.';
+    statusEl.className = 'submit-status ok';
+  } catch (err) {
+    statusEl.textContent = 'No se pudo enviar. Revisa tu conexión e intenta de nuevo.';
+    statusEl.className = 'submit-status err';
+  } finally {
+    btnEnviar.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
